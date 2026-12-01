@@ -19,3 +19,17 @@ export async function getOrCreateDatabaseKey(): Promise<{ key: string; created: 
   await SecureStore.setItemAsync(DB_KEY_NAME, key, opts);
   return { key, created: true };
 }
+
+/**
+ * Destroys the database key. Without it the encrypted database can never be read again
+ * ("crypto-shredding"), even if the file were recovered.
+ */
+export async function destroyDatabaseKey(): Promise<void> {
+  await SecureStore.deleteItemAsync(DB_KEY_NAME, { keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK_THIS_DEVICE_ONLY });
+}
+
+/** Name of the database file for a key (a fingerprint of the key, never part of the key itself). */
+export async function databaseFileName(key: string): Promise<string> {
+  const fingerprint = (await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `aero-db-file:${key}`)).slice(0, 12);
+  return `aero-${fingerprint}.db`;
+}

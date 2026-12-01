@@ -11,6 +11,8 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FeedbackProvider } from '../components/feedback';
+import { configureNotifications } from '../lib/native';
+import { LockProvider } from '../security/LockProvider';
 import { breathTransition, fadeTransition, pageTransition, sheetTransition } from '../lib/transitions';
 import { StoreProvider, useStore } from '../store';
 import { MAX_WIDTH, palettes } from '../theme';
@@ -35,21 +37,7 @@ export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
 function RootStack() {
   const { hydrated } = useStore();
   const { colors, isDark } = useTheme();
-  const [fontsLoaded, fontError] = useFonts({
-    Fraunces_400Regular_Italic,
-    Fraunces_500Medium,
-    Fraunces_600SemiBold,
-    Manrope_400Regular,
-    Manrope_500Medium,
-    Manrope_600SemiBold,
-    Manrope_700Bold,
-  });
-  // If a font fails to load, continue with fallback fonts rather than staying on a blank screen.
-  const ready = hydrated && (fontsLoaded || !!fontError);
-
-  useEffect(() => {
-    if (ready) SplashScreen.hideAsync().catch(() => {});
-  }, [ready]);
+  const ready = hydrated;
 
   useEffect(() => {
     SystemUI.setBackgroundColorAsync(colors.bg).catch(() => {});
@@ -68,6 +56,7 @@ function RootStack() {
         <Stack.Screen name="relapse" options={sheetTransition} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="lesson/[day]" />
+        <Stack.Screen name="security-pin" options={sheetTransition} />
       </Stack>
     </>
   );
@@ -84,19 +73,55 @@ function Frame({ children }: { children: React.ReactNode }) {
   );
 }
 
+/** Applies the user's chosen appearance once their data is loaded. */
+function AppTheme({ children }: { children: React.ReactNode }) {
+  const { state } = useStore();
+  return <ThemeProvider appearance={state.appearance}>{children}</ThemeProvider>;
+}
+
+/**
+ * Order matters for privacy: the lock (if a PIN is set) comes before the data store, so no
+ * personal data is read from disk until the user unlocks.
+ */
 export default function RootLayout() {
+  const [fontsLoaded, fontError] = useFonts({
+    Fraunces_400Regular_Italic,
+    Fraunces_500Medium,
+    Fraunces_600SemiBold,
+    Manrope_400Regular,
+    Manrope_500Medium,
+    Manrope_600SemiBold,
+    Manrope_700Bold,
+  });
+  // If a font fails to load, continue with fallback fonts rather than staying on a blank screen.
+  const fontsReady = fontsLoaded || !!fontError;
+
+  useEffect(() => {
+    configureNotifications().catch(() => {});
+  }, []);
+
+  useEffect(() => {
+    if (fontsReady) SplashScreen.hideAsync().catch(() => {});
+  }, [fontsReady]);
+
+  if (!fontsReady) return null;
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <SafeAreaProvider>
-        <StoreProvider>
-          <ThemeProvider>
-            <Frame>
-              <FeedbackProvider>
-                <RootStack />
-              </FeedbackProvider>
-            </Frame>
-          </ThemeProvider>
-        </StoreProvider>
+        <ThemeProvider>
+          <Frame>
+            <LockProvider>
+              <StoreProvider>
+                <AppTheme>
+                  <FeedbackProvider>
+                    <RootStack />
+                  </FeedbackProvider>
+                </AppTheme>
+              </StoreProvider>
+            </LockProvider>
+          </Frame>
+        </ThemeProvider>
       </SafeAreaProvider>
     </GestureHandlerRootView>
   );

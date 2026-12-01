@@ -2,13 +2,12 @@ import * as Crypto from 'expo-crypto';
 import * as SQLite from 'expo-sqlite';
 
 import { storage } from '../lib/storage';
+import { LEGACY_STORAGE_KEY } from './legacy';
 import { bootDatabase } from './bootstrap';
 import type { Db } from './db';
-import { getOrCreateDatabaseKey } from './keys';
+import { databaseFileName, destroyDatabaseKey, getOrCreateDatabaseKey } from './keys';
 import { jsonPersistence, type Persistence, sqlitePersistence } from './persistence';
 import type { Clock } from './repositories';
-
-const DB_PREFIX = 'aero';
 
 export const clock: Clock = { now: () => Date.now(), newId: () => Crypto.randomUUID() };
 
@@ -32,9 +31,7 @@ export async function openPersistence(): Promise<Persistence> {
     const { key } = await getOrCreateDatabaseKey();
     // The file name depends on the key: if a key were ever lost, a new key opens a new file and the
     // old one is left untouched (never deleted automatically).
-    // A fingerprint (not part of the key itself) identifies the file.
-    const fingerprint = (await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, `aero-db-file:${key}`)).slice(0, 12);
-    const raw = await SQLite.openDatabaseAsync(`${DB_PREFIX}-${fingerprint}.db`);
+    const raw = await SQLite.openDatabaseAsync(await databaseFileName(key));
     // `PRAGMA key` must be the first statement on the connection.
     await raw.execAsync(`PRAGMA key = "x'${key}'"`);
     const cipher = await raw.getFirstAsync<{ cipher_version?: string }>('PRAGMA cipher_version');
@@ -51,4 +48,17 @@ export async function openPersistence(): Promise<Persistence> {
       fallbackReason: e instanceof Error ? e.message : String(e),
     });
   }
+}
+
+/**
+ * Permanently deletes all local data ("I forgot my PIN" without biometrics, or a full reset):
+ * destroys the database key first, so the data is unreadable even if deleting the file fails,
+ * then removes the file and any pre-0.5 copy.
+ */
+export async function destroyLocalData(): Promise<void> {
+  const { key } = await getOrCreateDatabaseKey();
+  const file = await databaseFileName(key);
+  await destroyDatabaseKey();
+  await SQLite.deleteDatabaseAsync(file).catch(() => {});
+  await storage.removeItem(LEGACY_STORAGE_KEY).catch(() => {});
 }

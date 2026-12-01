@@ -63,7 +63,13 @@
           "useSQLCipher": true
         }
       ],
-      "expo-secure-store"
+      "expo-secure-store",
+      [
+        "expo-local-authentication",
+        {
+          "faceIDPermission": "Aero usa Face ID para desbloquear la app."
+        }
+      ]
     ],
     "description": "Aero: una app gratuita y privada para dejar la pornografía a tu ritmo."
   }

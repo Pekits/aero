@@ -4,6 +4,7 @@
  * simple JSON storage so screens can be tested in a browser during development.
  */
 import { storage } from '../lib/storage';
+import { LEGACY_STORAGE_KEY } from './legacy';
 import { jsonPersistence, type Persistence } from './persistence';
 import type { Clock } from './repositories';
 
@@ -14,4 +15,8 @@ export const clock: Clock = { now: () => Date.now(), newId: uuid };
 
 export async function openPersistence(): Promise<Persistence> {
   return jsonPersistence(storage, clock, { mode: 'json', encrypted: false, fallbackReason: 'web-harness' });
+}
+
+export async function destroyLocalData(): Promise<void> {
+  await storage.removeItem(LEGACY_STORAGE_KEY);
 }

@@ -149,6 +149,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 
+/** Like `useStore`, but returns null outside the provider (e.g. on the lock screen). */
+export function useOptionalStore() {
+  return useContext(StoreContext);
+}
+
 export function useStore() {
   const ctx = useContext(StoreContext);
   if (!ctx) throw new Error('useStore must be used inside StoreProvider');

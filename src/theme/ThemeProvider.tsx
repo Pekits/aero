@@ -3,7 +3,6 @@ import { type ImageStyle, StyleSheet, type TextStyle, useColorScheme, type ViewS
 
 type StylesShape = Record<string, ViewStyle | TextStyle | ImageStyle>;
 
-import { useStore } from '../store';
 import { gradientsFor, type Gradients, type Palette, palettes, type Scheme, shadowFor, typeFor, type TypeScale } from './index';
 
 export type Theme = {
@@ -23,10 +22,13 @@ const THEMES: Record<Scheme, Theme> = { light: build('light'), dark: build('dark
 
 const ThemeContext = createContext<Theme>(THEMES.light);
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const { state } = useStore();
+/**
+ * Provides the colour theme. `appearance` comes from the user's settings once their data is loaded;
+ * before that (e.g. on the lock screen) the system setting is used.
+ */
+export function ThemeProvider({ children, appearance = 'system' }: { children: React.ReactNode; appearance?: 'system' | Scheme }) {
   const system = useColorScheme();
-  const scheme: Scheme = state.appearance === 'system' ? (system === 'dark' ? 'dark' : 'light') : state.appearance;
+  const scheme: Scheme = appearance === 'system' ? (system === 'dark' ? 'dark' : 'light') : appearance;
   return <ThemeContext.Provider value={THEMES[scheme]}>{children}</ThemeContext.Provider>;
 }
 

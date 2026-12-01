@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Bell, Coffee, ExternalLink, Globe, Heart, LifeBuoy, Lock, Minus, Moon, Plus, Trash2, X } from 'lucide-react-native';
+import { Bell, BellOff, ChevronRight, Coffee, Database, ExternalLink, EyeOff, Fingerprint, Globe, Heart, KeyRound, LifeBuoy, Lock, Minus, Moon, Plus, ScanFace, Trash2, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Linking, Platform, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -12,23 +12,32 @@ import { Button, Card, Field, IconBadge, Segmented, SectionTitle, T, Touch } fro
 import { useI18n } from '../i18n';
 import { cancelReminders, scheduleDailyReminder } from '../lib/native';
 import { pad } from '../lib/useNow';
+import { useLock } from '../security/LockProvider';
+import { LOCK_TIMEOUTS, type LockTimeout } from '../security/policy';
 import { type Appearance, type Language, useStore } from '../store';
 import { fonts, radius, spacing } from '../theme';
 import { makeStyles, useTheme } from '../theme/ThemeProvider';
 
 export default function Settings() {
-  const { state, actions } = useStore();
-  const { t } = useI18n();
+  const { state, actions, storage } = useStore();
+  const lock = useLock();
+  const isNative = Platform.OS !== 'web';
+  const { t, tl } = useI18n();
   const { toast, confirm } = useFeedback();
   const { colors } = useTheme();
   const s = useStyles();
   const [draft, setDraft] = useState('');
   const { reminder } = state;
 
-  const applyReminder = async (next: typeof reminder) => {
+  const reminderText = (discreet: boolean) =>
+    discreet
+      ? { title: t('settings.reminderDiscreetTitle'), body: t('settings.reminderDiscreetMessage') }
+      : { title: t('settings.reminderTitle'), body: t('settings.reminderMessage') };
+
+  const applyReminder = async (next: typeof reminder, discreet = lock.config.discreetNotifications) => {
     actions.setReminder(next);
     if (!next.enabled) return cancelReminders();
-    const res = await scheduleDailyReminder({ hour: next.hour, minute: next.minute, title: t('settings.reminderTitle'), body: t('settings.reminderMessage') });
+    const res = await scheduleDailyReminder({ hour: next.hour, minute: next.minute, ...reminderText(discreet) });
     if (res === 'denied') {
       toast(t('settings.reminderDenied'), Bell);
       actions.setReminder({ ...next, enabled: false });
@@ -53,8 +62,111 @@ export default function Settings() {
 
   return (
     <Screen left={<BackButton />} title={t('settings.title')} subtitle={t('settings.subtitle')} bottomSpace={48}>
-      {/* Appearance */}
+      {/* Security & privacy */}
       <Animated.View entering={FadeInDown.duration(400)}>
+        <SectionTitle title={t('security.title')} />
+        <Card style={{ gap: spacing.md }}>
+          <View style={s.rowItem}>
+            <IconBadge icon={Lock} />
+            <View style={{ flex: 1 }}>
+              <T v="h3">{t('security.pinLock')}</T>
+              <T v="small" style={{ marginTop: 2 }}>{t('security.pinLockBody')}</T>
+            </View>
+            <Switch
+              value={!!lock.config.pin}
+              onValueChange={(v) => router.push({ pathname: '/security-pin', params: { mode: v ? 'create' : 'remove' } })}
+              accessibilityLabel={t('security.pinLock')}
+              {...switchColors}
+            />
+          </View>
+          {lock.config.pin ? (
+            <Animated.View entering={FadeIn} style={{ gap: spacing.md }}>
+              <Touch style={[s.rowItem, s.divided]} onPress={() => router.push({ pathname: '/security-pin', params: { mode: 'change' } })} accessibilityRole="button">
+                <IconBadge icon={KeyRound} color={colors.inkSoft} bg={colors.bgDeep} />
+                <T v="h3" style={{ flex: 1 }}>{t('security.changePin')}</T>
+                <ChevronRight size={20} color={colors.inkFaint} />
+              </Touch>
+              {isNative ? (
+                <View style={[s.rowItem, s.divided]}>
+                  <IconBadge icon={lock.bio.kind === 'face' ? ScanFace : Fingerprint} color={colors.sage} bg={colors.sageSoft} />
+                  <View style={{ flex: 1 }}>
+                    <T v="h3">{t('security.biometrics')}</T>
+                    <T v="small" style={{ marginTop: 2 }}>{lock.bio.available ? t('security.biometricsBody') : t('security.biometricsUnavailable')}</T>
+                  </View>
+                  <Switch
+                    value={lock.config.biometrics}
+                    disabled={!lock.bio.available}
+                    onValueChange={(v) => {
+                      lock.setBiometrics(v);
+                    }}
+                    accessibilityLabel={t('security.biometrics')}
+                    {...switchColors}
+                  />
+                </View>
+              ) : null}
+              <View style={s.divided}>
+                <T v="h3" style={{ marginBottom: spacing.sm }}>{t('security.autoLock')}</T>
+                <Segmented<string>
+                  value={String(lock.config.timeoutMs)}
+                  onChange={(v) => lock.setOptions({ timeoutMs: Number(v) as LockTimeout })}
+                  options={LOCK_TIMEOUTS.map((ms, i) => ({ key: String(ms), label: tl('security.autoLockOptions')[i] }))}
+                />
+              </View>
+            </Animated.View>
+          ) : null}
+        </Card>
+
+        <Card style={{ gap: spacing.md, marginTop: spacing.sm }}>
+          <View style={s.rowItem}>
+            <IconBadge icon={EyeOff} color={colors.lilac} bg={colors.lilacSoft} />
+            <View style={{ flex: 1 }}>
+              <T v="h3">{t('security.screen')}</T>
+              <T v="small" style={{ marginTop: 2 }}>{isNative ? t('security.screenBody') : `${t('security.screenBody')} ${t('security.phoneOnly')}`}</T>
+            </View>
+            <Switch
+              value={lock.config.screenProtection}
+              onValueChange={(v) => lock.setOptions({ screenProtection: v })}
+              accessibilityLabel={t('security.screen')}
+              {...switchColors}
+            />
+          </View>
+          <View style={[s.rowItem, s.divided]}>
+            <IconBadge icon={BellOff} color={colors.amber} bg={colors.amberSoft} />
+            <View style={{ flex: 1 }}>
+              <T v="h3">{t('security.discreet')}</T>
+              <T v="small" style={{ marginTop: 2 }}>{t('security.discreetBody')}</T>
+            </View>
+            <Switch
+              value={lock.config.discreetNotifications}
+              onValueChange={async (v) => {
+                await lock.setOptions({ discreetNotifications: v });
+                if (reminder.enabled) applyReminder(reminder, v);
+              }}
+              accessibilityLabel={t('security.discreet')}
+              {...switchColors}
+            />
+          </View>
+          <View style={[s.rowItem, s.divided, { alignItems: 'flex-start' }]}>
+            <IconBadge icon={Database} color={storage?.encrypted ? colors.sage : colors.amber} bg={storage?.encrypted ? colors.sageSoft : colors.amberSoft} />
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
+                <T v="h3" style={{ flex: 1 }}>{t('security.storage')}</T>
+                <T style={[s.badge, { color: storage?.encrypted ? colors.sage : colors.amber }]}>{storage?.encrypted ? t('security.encrypted') : t('security.notEncrypted')}</T>
+              </View>
+              <T v="small" style={{ marginTop: 4, lineHeight: 18 }}>
+                {storage?.encrypted
+                  ? t('security.encryptedBody')
+                  : storage?.fallbackReason && storage.fallbackReason !== 'web-harness'
+                    ? t('security.fallbackBody')
+                    : t('security.notEncryptedBody')}
+              </T>
+            </View>
+          </View>
+        </Card>
+      </Animated.View>
+
+      {/* Appearance */}
+      <Animated.View entering={FadeInDown.delay(40).duration(400)} style={{ marginTop: spacing.xl }}>
         <Card>
           <View style={[s.rowItem, { marginBottom: spacing.md }]}>
             <IconBadge icon={Moon} color={colors.lilac} bg={colors.lilacSoft} />
@@ -213,6 +325,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   addBtn: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
   rowItem: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  divided: { paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.hairline },
+  badge: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
   timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.hairline },
   stepper: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   stepBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: colors.skyMist, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },

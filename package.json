@@ -6,6 +6,8 @@
     "@expo-google-fonts/fraunces": "^0.4.1",
     "@expo-google-fonts/manrope": "^0.4.3",
     "@expo/metro-runtime": "~58.0.17",
+    "@noble/ciphers": "2.4.0",
+    "@noble/hashes": "2.4.0",
     "@react-native-async-storage/async-storage": "^2.2.0",
     "expo": "~58.1.0",
     "expo-blur": "~58.0.6",
@@ -16,9 +18,11 @@
     "expo-haptics": "~58.0.8",
     "expo-linear-gradient": "~58.0.4",
     "expo-linking": "~58.0.17",
+    "expo-local-authentication": "~58.0.3",
     "expo-localization": "~58.0.5",
     "expo-notifications": "~58.1.10",
     "expo-router": "~58.0.33",
+    "expo-screen-capture": "~58.0.6",
     "expo-secure-store": "~58.0.3",
     "expo-splash-screen": "~58.0.15",
     "expo-sqlite": "~58.0.18",
@@ -56,7 +60,7 @@
   },
   "private": true,
   "license": "UNLICENSED",
-  "description": "Aero: app gratuita y privada para dejar la pornografía a tu ritmo.",
+  "description": "Aero: app gratuita y privada para dejar la pornograf\u00eda a tu ritmo.",
   "repository": {
     "type": "git",
     "url": "https://github.com/pekits/aero.git"
@@ -70,6 +74,9 @@
       "/node_modules/",
       "/dist/",
       "/preview-dist/"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|react-native-svg|@noble/.*)"
     ]
   }
 }

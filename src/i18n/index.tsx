@@ -1,7 +1,7 @@
 import { getLocales } from 'expo-localization';
 import { useCallback, useMemo } from 'react';
 
-import { useStore } from '../store';
+import { useOptionalStore } from '../store';
 import { en } from './en';
 import { es, type Dict } from './es';
 
@@ -29,8 +29,9 @@ function interpolate(s: string, params?: Params) {
 }
 
 export function useI18n() {
-  const { state } = useStore();
-  const lang: Lang = state.language === 'system' ? systemLang() : state.language;
+  const store = useOptionalStore();
+  const language = store?.state.language ?? 'system';
+  const lang: Lang = language === 'system' ? systemLang() : language;
   const dict = dicts[lang];
 
   const t = useCallback(

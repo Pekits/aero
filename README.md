@@ -21,7 +21,7 @@ Aplicación gratuita, privada y sin publicidad para acompañar a personas que qu
 |---|---|---|
 | 0 | Auditoría ([informe](docs/auditoria/sprint-0.md)) | Hecho |
 | 1 | Base de datos local cifrada, repositorios y migración ([informe](docs/sprints/sprint-1.md)) | Hecho (falta prueba en dispositivo) |
-| 2 | Cifrado, claves, PIN y biometría | Pendiente |
+| 2 | Seguridad: PIN, biometría, protección de pantalla, núcleo criptográfico ([informe](docs/sprints/sprint-2.md)) | Hecho (falta prueba en dispositivo) |
 | 3 | Cuentas opcionales y backend | Pendiente |
 | 4 | Sincronización cifrada | Pendiente |
 | 5 | Mejoras funcionales | Pendiente |
@@ -38,7 +38,8 @@ Expo SDK 58 · React Native 0.88 · Expo Router (pila y pestañas JS) · TypeScr
 ```
 src/app/         pantallas (Expo Router)
 src/components/  componentes de interfaz y minijuego
-src/data/        base de datos local, esquema, migraciones y repositorios
+src/data/        base de datos local cifrada, esquema, migraciones y repositorios
+src/security/    PIN, biometría, bloqueo, protección de pantalla y criptografía
 src/program/     contenido del programa de 30 días (es / en)
 src/i18n/        textos de la interfaz (es / en)
 src/theme/       paleta, tipografía y modo oscuro
