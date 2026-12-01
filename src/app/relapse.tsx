@@ -13,7 +13,8 @@ export default function RelapseScreen() {
   const { data, d, fmt, plural, relapse } = useApp();
   const [triggers, setTriggers] = useState<Trigger[]>([]);
   const [note, setNote] = useState('');
-  const { days, hours } = splitDuration(currentStreakMs(data, Date.now()));
+  const [openedAt] = useState(Date.now);
+  const { days, hours } = splitDuration(currentStreakMs(data, openedAt));
   const duration = days > 0 ? plural(d.common.days, days) : `${hours} h`;
 
   const confirm = () => {

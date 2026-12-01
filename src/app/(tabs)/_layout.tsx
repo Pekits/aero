@@ -5,10 +5,14 @@ import { Text } from 'react-native';
 import { useApp } from '@/state/AppState';
 import { colors } from '@/theme';
 
+function TabIcon({ emoji, focused }: { emoji: string; focused: boolean }) {
+  return <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{emoji}</Text>;
+}
+
 function icon(emoji: string) {
-  return ({ focused }: { focused: boolean }) => (
-    <Text style={{ fontSize: 20, opacity: focused ? 1 : 0.55 }}>{emoji}</Text>
-  );
+  return function TabBarIcon({ focused }: { focused: boolean }) {
+    return <TabIcon emoji={emoji} focused={focused} />;
+  };
 }
 
 export default function TabsLayout() {

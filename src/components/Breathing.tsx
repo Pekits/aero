@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Animated, Easing, StyleSheet, Text, View } from 'react-native';
 
 import { useApp } from '@/state/AppState';
@@ -13,13 +13,25 @@ const PHASES = [
 
 export function Breathing() {
   const { d } = useApp();
-  const scale = useRef(new Animated.Value(0.55)).current;
-  const [phase, setPhase] = useState(0);
-  const [remaining, setRemaining] = useState<number>(PHASES[0].seconds);
+  const [scale] = useState(() => new Animated.Value(0.55));
+  // Seconds elapsed in the current phase; the interval below advances both.
+  const [{ phase, elapsed }, setClock] = useState({ phase: 0, elapsed: 0 });
+
+  useEffect(() => {
+    const id = setInterval(
+      () =>
+        setClock(({ phase, elapsed }) =>
+          elapsed + 1 >= PHASES[phase].seconds
+            ? { phase: (phase + 1) % PHASES.length, elapsed: 0 }
+            : { phase, elapsed: elapsed + 1 },
+        ),
+      1000,
+    );
+    return () => clearInterval(id);
+  }, []);
 
   useEffect(() => {
     const p = PHASES[phase];
-    setRemaining(p.seconds);
     const anim = Animated.timing(scale, {
       toValue: p.to,
       duration: p.seconds * 1000,
@@ -27,13 +39,7 @@ export function Breathing() {
       useNativeDriver: true,
     });
     anim.start();
-    const tick = setInterval(() => setRemaining((r) => Math.max(1, r - 1)), 1000);
-    const next = setTimeout(() => setPhase((i) => (i + 1) % PHASES.length), p.seconds * 1000);
-    return () => {
-      anim.stop();
-      clearInterval(tick);
-      clearTimeout(next);
-    };
+    return () => anim.stop();
   }, [phase, scale]);
 
   const label = d.sos[PHASES[phase].key];
@@ -43,7 +49,7 @@ export function Breathing() {
       <Animated.View style={[styles.circle, { transform: [{ scale }] }]} />
       <View style={styles.center} pointerEvents="none">
         <Text style={styles.label}>{label}</Text>
-        <Text style={styles.count}>{remaining}</Text>
+        <Text style={styles.count}>{PHASES[phase].seconds - elapsed}</Text>
       </View>
     </View>
   );
