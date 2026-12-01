@@ -1,65 +1,12 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
-import { storage } from '../lib/storage';
+import { clock, openPersistence } from '../data/open';
+import type { Persistence, StorageInfo } from '../data/persistence';
+import { type AppState, type Appearance, type Entry, initialState, type Language, type Op, type TriggerKey } from '../data/types';
 
-export const TRIGGERS = ['boredom', 'stress', 'loneliness', 'tiredness', 'anxiety', 'sadness', 'socialMedia', 'night', 'alone', 'other'] as const;
-export type TriggerKey = (typeof TRIGGERS)[number];
-export type Outcome = 'resisted' | 'relapsed';
-export type Language = 'system' | 'es' | 'en';
-export type Appearance = 'system' | 'light' | 'dark';
-
-export type Entry = {
-  id: string;
-  ts: number;
-  intensity: number; // 1–5
-  triggers: TriggerKey[];
-  note: string;
-  outcome: Outcome;
-};
-
-export type PastStreak = { start: number; end: number };
-export type LessonProgress = { completedAt: number; reflection: string };
-
-export type AppState = {
-  version: 1;
-  onboarded: boolean;
-  streakStart: number;
-  pastStreaks: PastStreak[];
-  reasons: string[];
-  entries: Entry[];
-  partner: { name: string; phone: string } | null;
-  shieldDone: boolean;
-  reminder: { enabled: boolean; hour: number; minute: number };
-  language: Language;
-  appearance: Appearance;
-  /** Guided program: completed lessons by day number. */
-  lessons: Record<number, LessonProgress>;
-  /** Unsaved reflection text for lessons not completed yet. */
-  drafts: Record<number, string>;
-  /** Best round reached in the Constellation game. */
-  gameBest: number;
-};
-
-const STORAGE_KEY = 'aero:state:v1';
-
-export const initialState = (): AppState => ({
-  version: 1,
-  onboarded: false,
-  streakStart: Date.now(),
-  pastStreaks: [],
-  reasons: [],
-  entries: [],
-  partner: null,
-  shieldDone: false,
-  reminder: { enabled: false, hour: 21, minute: 0 },
-  language: 'system',
-  appearance: 'system',
-  lessons: {},
-  drafts: {},
-  gameBest: 0,
-});
-
-const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
+export { TRIGGERS } from '../data/types';
+export type { Appearance, AppState, Entry, Language, LessonProgress, Outcome, PastStreak, TriggerKey } from '../data/types';
+export { initialState } from '../data/types';
 
 type Actions = {
   completeOnboarding: (p: { daysAgo: number; reasons: string[] }) => void;
@@ -78,89 +25,127 @@ type Actions = {
   reset: () => void;
 };
 
-type Ctx = { state: AppState; hydrated: boolean; actions: Actions };
+type Ctx = {
+  state: AppState;
+  hydrated: boolean;
+  actions: Actions;
+  /** Where and how data is stored (encrypted SQLite or JSON fallback). */
+  storage: StorageInfo | null;
+  /** Last error while saving, if any (data stays in memory and the next save retries). */
+  saveError: string | null;
+};
 const StoreContext = createContext<Ctx | null>(null);
 
+type Change = { next: AppState; ops: Op[] } | null;
+
 export function StoreProvider({ children }: { children: React.ReactNode }) {
-  const [state, setState] = useState<AppState>(initialState);
+  const [state, setState] = useState<AppState>(() => initialState());
   const [hydrated, setHydrated] = useState(false);
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const [storageInfo, setStorageInfo] = useState<StorageInfo | null>(null);
+  const [saveError, setSaveError] = useState<string | null>(null);
+  const stateRef = useRef(state);
+  const persistence = useRef<Persistence | null>(null);
+  const queue = useRef<Promise<void>>(Promise.resolve());
 
   useEffect(() => {
-    storage
-      .getItem(STORAGE_KEY)
-      .then((raw) => {
-        if (raw) {
-          const parsed = JSON.parse(raw) as Partial<AppState>;
-          setState({ ...initialState(), ...parsed });
+    let alive = true;
+    openPersistence()
+      .then(async (p) => {
+        persistence.current = p;
+        const loaded = await p.load();
+        if (!alive) return;
+        if (loaded) {
+          stateRef.current = loaded;
+          setState(loaded);
         }
+        setStorageInfo(p.info);
       })
-      .catch(() => {})
-      .finally(() => setHydrated(true));
+      .catch((e) => setSaveError(e instanceof Error ? e.message : String(e)))
+      .finally(() => alive && setHydrated(true));
+    return () => {
+      alive = false;
+    };
   }, []);
 
-  useEffect(() => {
-    if (!hydrated) return;
-    if (saveTimer.current) clearTimeout(saveTimer.current);
-    saveTimer.current = setTimeout(() => {
-      storage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
-    }, 250);
-  }, [state, hydrated]);
+  /** Applies a change in memory immediately and persists it in order, one change at a time. */
+  const dispatch = useCallback((fn: (s: AppState) => Change) => {
+    const change = fn(stateRef.current);
+    if (!change) return;
+    stateRef.current = change.next;
+    setState(change.next);
+    const p = persistence.current;
+    if (!p || change.ops.length === 0) return;
+    queue.current = queue.current
+      .then(() => p.commit(change.next, change.ops))
+      .then(() => setSaveError(null))
+      .catch((e) => setSaveError(e instanceof Error ? e.message : String(e)));
+  }, []);
 
-  const update = useCallback((fn: (s: AppState) => AppState) => setState(fn), []);
-
-  const actions = useMemo<Actions>(
-    () => ({
+  const actions = useMemo<Actions>(() => {
+    return {
       completeOnboarding: ({ daysAgo, reasons }) =>
-        update((s) => ({
-          ...s,
-          onboarded: true,
-          streakStart: Date.now() - daysAgo * 86_400_000,
-          reasons: reasons.map((r) => r.trim()).filter(Boolean),
-        })),
+        dispatch((s) => {
+          const streakStart = clock.now() - daysAgo * 86_400_000;
+          const clean = reasons.map((r) => r.trim()).filter(Boolean);
+          return {
+            next: { ...s, onboarded: true, streakStart, reasons: clean },
+            ops: [
+              { t: 'setting', key: 'streakStart', value: streakStart },
+              { t: 'reasons.set', reasons: clean },
+              { t: 'setting', key: 'onboarded', value: true },
+            ],
+          };
+        }),
       addEntry: (e) =>
-        update((s) => ({
-          ...s,
-          entries: [{ id: uid(), ts: e.ts ?? Date.now(), intensity: e.intensity, triggers: e.triggers, note: e.note, outcome: e.outcome }, ...s.entries],
-        })),
-      deleteEntry: (id) => update((s) => ({ ...s, entries: s.entries.filter((e) => e.id !== id) })),
-      relapse: ({ triggers, note, intensity = 3 }) => {
-        const now = Date.now();
-        update((s) => ({
-          ...s,
-          pastStreaks: [...s.pastStreaks, { start: s.streakStart, end: now }],
-          streakStart: now,
-          entries: [{ id: uid(), ts: now, intensity, triggers, note, outcome: 'relapsed' }, ...s.entries],
-        }));
-      },
-      setReasons: (reasons) => update((s) => ({ ...s, reasons })),
-      setPartner: (partner) => update((s) => ({ ...s, partner })),
-      setShieldDone: (shieldDone) => update((s) => ({ ...s, shieldDone })),
-      setReminder: (reminder) => update((s) => ({ ...s, reminder })),
-      setLanguage: (language) => update((s) => ({ ...s, language })),
-      setAppearance: (appearance) => update((s) => ({ ...s, appearance })),
+        dispatch((s) => {
+          const entry: Entry = { id: clock.newId(), ts: e.ts ?? clock.now(), intensity: e.intensity, triggers: e.triggers, note: e.note, outcome: e.outcome };
+          return { next: { ...s, entries: [entry, ...s.entries] }, ops: [{ t: 'entry.add', entry }] };
+        }),
+      deleteEntry: (id) => dispatch((s) => ({ next: { ...s, entries: s.entries.filter((e) => e.id !== id) }, ops: [{ t: 'entry.delete', id }] })),
+      relapse: ({ triggers, note, intensity = 3 }) =>
+        dispatch((s) => {
+          const now = clock.now();
+          const streak = { id: clock.newId(), start: s.streakStart, end: now };
+          const entry: Entry = { id: clock.newId(), ts: now, intensity, triggers, note, outcome: 'relapsed' };
+          return {
+            next: { ...s, pastStreaks: [...s.pastStreaks, streak], streakStart: now, entries: [entry, ...s.entries] },
+            ops: [
+              { t: 'streak.add', streak },
+              { t: 'setting', key: 'streakStart', value: now },
+              { t: 'entry.add', entry },
+            ],
+          };
+        }),
+      setReasons: (reasons) => dispatch((s) => ({ next: { ...s, reasons }, ops: [{ t: 'reasons.set', reasons }] })),
+      setPartner: (partner) => dispatch((s) => ({ next: { ...s, partner }, ops: [{ t: 'setting', key: 'partner', value: partner }] })),
+      setShieldDone: (shieldDone) => dispatch((s) => ({ next: { ...s, shieldDone }, ops: [{ t: 'setting', key: 'shieldDone', value: shieldDone }] })),
+      setReminder: (reminder) => dispatch((s) => ({ next: { ...s, reminder }, ops: [{ t: 'setting', key: 'reminder', value: reminder }] })),
+      setLanguage: (language) => dispatch((s) => ({ next: { ...s, language }, ops: [{ t: 'setting', key: 'language', value: language }] })),
+      setAppearance: (appearance) => dispatch((s) => ({ next: { ...s, appearance }, ops: [{ t: 'setting', key: 'appearance', value: appearance }] })),
       saveReflection: (day, text) =>
-        update((s) =>
-          s.lessons[day]
+        dispatch((s) => {
+          const next = s.lessons[day]
             ? { ...s, lessons: { ...s.lessons, [day]: { ...s.lessons[day], reflection: text } } }
-            : { ...s, drafts: { ...s.drafts, [day]: text } },
-        ),
+            : { ...s, drafts: { ...s.drafts, [day]: text } };
+          return { next, ops: [{ t: 'lesson.reflection', day, text }] };
+        }),
       completeLesson: (day, reflection) =>
-        update((s) => {
+        dispatch((s) => {
+          const completedAt = s.lessons[day]?.completedAt ?? clock.now();
           const drafts = { ...s.drafts };
           delete drafts[day];
-          return { ...s, drafts, lessons: { ...s.lessons, [day]: { completedAt: s.lessons[day]?.completedAt ?? Date.now(), reflection } } };
+          return {
+            next: { ...s, drafts, lessons: { ...s.lessons, [day]: { completedAt, reflection } } },
+            ops: [{ t: 'lesson.complete', day, completedAt, reflection }],
+          };
         }),
-      setGameBest: (round) => update((s) => (round > s.gameBest ? { ...s, gameBest: round } : s)),
-      reset: () => {
-        storage.removeItem(STORAGE_KEY).catch(() => {});
-        setState(initialState());
-      },
-    }),
-    [update],
-  );
+      setGameBest: (round) =>
+        dispatch((s) => (round > s.gameBest ? { next: { ...s, gameBest: round }, ops: [{ t: 'setting', key: 'gameBest', value: round }] } : null)),
+      reset: () => dispatch(() => ({ next: initialState(clock.now()), ops: [{ t: 'reset' }] })),
+    };
+  }, [dispatch]);
 
-  const value = useMemo(() => ({ state, hydrated, actions }), [state, hydrated, actions]);
+  const value = useMemo(() => ({ state, hydrated, actions, storage: storageInfo, saveError }), [state, hydrated, actions, storageInfo, saveError]);
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

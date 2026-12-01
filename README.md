@@ -20,7 +20,7 @@ Aplicación gratuita, privada y sin publicidad para acompañar a personas que qu
 | Sprint | Contenido | Estado |
 |---|---|---|
 | 0 | Auditoría ([informe](docs/auditoria/sprint-0.md)) | Hecho |
-| 1 | Base de datos local, repositorios y migración | En curso |
+| 1 | Base de datos local cifrada, repositorios y migración ([informe](docs/sprints/sprint-1.md)) | Hecho (falta prueba en dispositivo) |
 | 2 | Cifrado, claves, PIN y biometría | Pendiente |
 | 3 | Cuentas opcionales y backend | Pendiente |
 | 4 | Sincronización cifrada | Pendiente |

@@ -17,13 +17,25 @@ import { useStore } from '../../store';
 import { fonts, radius, spacing } from '../../theme';
 import { makeStyles, useTheme } from '../../theme/ThemeProvider';
 
+/** Ticks every second without re-rendering the rest of the screen. */
+function LiveClock({ since }: { since: number }) {
+  const now = useNow(1000);
+  const d = splitDuration(now - since);
+  return (
+    <>
+      {pad(d.hours)}:{pad(d.minutes)}:{pad(d.seconds)}
+    </>
+  );
+}
+
 export default function Home() {
   const { state } = useStore();
   const { t, tl, locale } = useI18n();
   const theme = useTheme();
   const { colors, gradients, shadow } = theme;
   const s = useStyles();
-  const now = useNow(1000);
+  // The screen refreshes every 30 s; only the small clock below ticks every second.
+  const now = useNow(30_000);
   const program = useProgram();
   const openLesson = useOpenLesson();
 
@@ -63,7 +75,7 @@ export default function Home() {
             </T>
             <View style={s.clock}>
               <T style={s.clockText}>
-                {pad(d.hours)}:{pad(d.minutes)}:{pad(d.seconds)}
+                <LiveClock since={state.streakStart} />
               </T>
             </View>
           </ProgressRing>
