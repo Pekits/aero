@@ -1,7 +1,7 @@
 <!--
   README de perfil de GitHub para github.com/Pekits
   Cómo usarlo: crea un repositorio PÚBLICO llamado exactamente «Pekits» y sube este archivo
-  (README.md) junto con «cabecera.png». Edita las partes marcadas con «EDITA».
+  (README.md) junto con «cabecera.png».
 -->
 
 <p align="center">
@@ -10,12 +10,13 @@
 
 ### Sobre mí
 
-<!-- EDITA: cuéntalo con tus palabras. Ejemplo: -->
-Hago apps que resuelven problemas reales y que cualquiera puede usar **gratis, sin anuncios y sin entregar sus datos**. Todo mi código es abierto: si algo te sirve, úsalo y mejóralo.
+Soy **gastrónomo** y, en mi tiempo libre, creo apps que considero útiles. Si algo de lo que hago le ayuda a alguien, ya valió la pena.
 
-- Ahora trabajo en **[Aero](https://github.com/pekits/aero)**, una app para dejar la pornografía a tu ritmo.
-- Me interesa el diseño cuidado, el bienestar digital y la privacidad.
-<!-- EDITA: añade de dónde eres, qué estudias o a qué te dedicas, si quieres. -->
+- 🇨🇱 Desde **Chile**.
+- 🧪 Me gusta experimentar, tanto en la cocina como con el código.
+- 📱 Mis apps son **gratuitas, sin anuncios y de código abierto**: si algo te sirve, úsalo y mejóralo.
+- 🌬️ Ahora trabajo en **[Aero](https://github.com/pekits/aero)**, una app para dejar la pornografía a tu ritmo.
+- ⚔️ Opinión firme: *Kingdom Come: Deliverance II* es un juegazo.
 
 ### Proyectos
 
@@ -52,7 +53,6 @@ Hago apps que resuelven problemas reales y que cualquiera puede usar **gratis, s
 
 Todas mis apps son y serán gratuitas. Si alguna te ayuda, puedes invitarme a un café:
 
-<!-- EDITA: cambia TU_USUARIO por tu usuario de Ko-fi -->
-<a href="https://ko-fi.com/TU_USUARIO"><img alt="Invítame a un café en Ko-fi" src="https://img.shields.io/badge/Ko--fi-Inv%C3%ADtame%20a%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white"></a>
+<a href="https://ko-fi.com/pekits"><img alt="Invítame a un café en Ko-fi" src="https://img.shields.io/badge/Ko--fi-Inv%C3%ADtame%20a%20un%20caf%C3%A9-FF5E5B?logo=kofi&logoColor=white"></a>
 
 También ayuda mucho dar una ⭐ a los proyectos y compartirlos con quien los necesite.

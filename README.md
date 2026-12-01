@@ -9,7 +9,7 @@
   <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-espa%C3%B1ol%20%C2%B7%20ingl%C3%A9s-3E9F7E"><br>
   <a href="https://pekits.github.io/aero/">Abrir la app web</a> ·
   <a href="#instalar">Instalar</a> ·
-  <a href="#apoya-el-proyecto">Apoyar el proyecto</a>
+  <a href="https://ko-fi.com/pekits">Apoyar en Ko-fi</a>
 </p>
 
 ---
@@ -69,7 +69,7 @@ Aero es y seguirá siendo gratuita. Si te ayuda, puedes:
 
 - Darle una ⭐ al repositorio para que llegue a más gente.
 - Compartirla con quien la necesite.
-- Invitarme a un café en Ko-fi (enlace próximamente).
+- [Invitarme a un café en Ko-fi](https://ko-fi.com/pekits).
 - Proponer mejoras o avisar de errores en [Issues](https://github.com/pekits/aero/issues).
 
 ## Desarrollo

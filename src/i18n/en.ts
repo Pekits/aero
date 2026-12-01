@@ -296,6 +296,7 @@ export const en: Dict = {
     supportTitle: 'Support Aero',
     supportBody: 'Aero is free, with no ads or subscriptions, and open source. If it helps you, you can support its development or share it with someone who needs it.',
     supportCode: 'View the project on GitHub',
+    donateWith: 'Buy me a coffee on {{name}}',
     reminder: 'Daily reminder',
     reminderBody: 'A daily message to check in on how you’re doing.',
     reminderTime: 'Time',

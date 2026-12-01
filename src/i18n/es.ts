@@ -294,6 +294,7 @@ export const es = {
     supportTitle: 'Apoya Aero',
     supportBody: 'Aero es gratis, sin anuncios ni suscripciones, y de código abierto. Si te ayuda, puedes apoyar su desarrollo o compartirlo con quien lo necesite.',
     supportCode: 'Ver el proyecto en GitHub',
+    donateWith: 'Invítame a un café en {{name}}',
     reminder: 'Recordatorio diario',
     reminderBody: 'Un mensaje cada día para ver cómo vas.',
     reminderTime: 'Hora',

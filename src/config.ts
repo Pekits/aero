@@ -5,8 +5,5 @@
  */
 export const PROJECT = {
   repoUrl: 'https://github.com/pekits/aero',
-  donations: [
-    // { label: 'Ko-fi', url: 'https://ko-fi.com/tu-usuario' },
-    // { label: 'GitHub Sponsors', url: 'https://github.com/sponsors/tu-usuario' },
-  ] as { label: string; url: string }[],
+  donations: [{ label: 'Ko-fi', url: 'https://ko-fi.com/pekits' }] as { label: string; url: string }[],
 };

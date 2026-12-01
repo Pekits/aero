@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Bell, ExternalLink, Globe, Heart, LifeBuoy, Lock, Minus, Moon, Plus, Trash2, X } from 'lucide-react-native';
+import { Bell, Coffee, ExternalLink, Globe, Heart, LifeBuoy, Lock, Minus, Moon, Plus, Trash2, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Linking, Platform, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -133,7 +133,7 @@ export default function Settings() {
           </View>
           <View style={{ gap: 8, marginTop: spacing.md }}>
             {PROJECT.donations.map((d) => (
-              <Button key={d.url} label={d.label} kind="dawn" icon={Heart} size="md" onPress={() => Linking.openURL(d.url)} />
+              <Button key={d.url} label={t('settings.donateWith', { name: d.label })} kind="dawn" icon={Coffee} size="md" onPress={() => Linking.openURL(d.url)} />
             ))}
             <Button label={t('settings.supportCode')} kind="secondary" icon={ExternalLink} size="md" onPress={() => Linking.openURL(PROJECT.repoUrl)} />
           </View>

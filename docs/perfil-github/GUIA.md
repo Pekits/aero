@@ -24,7 +24,7 @@ Imagen al compartir el enlace: **Settings › General › Social preview › Edi
 
 1. Crea un repositorio **público** llamado exactamente **`Pekits`** (igual que tu usuario). GitHub te dirá que es un repositorio especial ✨.
 2. Sube los dos archivos de esta carpeta: `README.md` y `cabecera.png`.
-3. Edita las partes marcadas con «EDITA» (sobre ti y tu usuario de Ko-fi).
+3. Si quieres, ajusta el texto de «Sobre mí» o añade tus próximos proyectos (están marcados con «EDITA»).
 4. En tu perfil, pulsa **Customize your pins** y fija **aero** (y tus próximos proyectos).
 
 Consejos para el perfil:
@@ -34,8 +34,7 @@ Consejos para el perfil:
 
 ## 4. Donaciones con Ko-fi
 
-1. Crea tu página en [ko-fi.com](https://ko-fi.com) y conecta PayPal o Stripe para recibir los pagos.
-2. Pásame tu usuario y lo añado a la app (Ajustes › Apoya Aero), al README y al botón **Sponsor** de GitHub (`.github/FUNDING.yml`).
+Ya está conectado a **ko-fi.com/pekits** en la app (Ajustes › Apoya Aero), en el README y en el botón **Sponsor** de GitHub (`.github/FUNDING.yml`). Solo asegúrate de tener PayPal o Stripe conectado en Ko-fi para recibir los pagos.
 
 ## 5. APK de Android (opcional)
 
