@@ -1,0 +1,50 @@
+{
+  "expo": {
+    "name": "Aero",
+    "slug": "aero",
+    "scheme": "aero",
+    "version": "0.2.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "light",
+    "backgroundColor": "#F3F6FB",
+    "ios": {
+      "supportsTablet": false,
+      "bundleIdentifier": "app.aero.recovery"
+    },
+    "android": {
+      "package": "app.aero.recovery",
+      "adaptiveIcon": {
+        "backgroundColor": "#E3EEFB",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "output": "single"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font",
+      "expo-localization",
+      [
+        "expo-splash-screen",
+        {
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 160,
+          "backgroundColor": "#F3F6FB"
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#3F6BD8"
+        }
+      ]
+    ]
+  }
+}
