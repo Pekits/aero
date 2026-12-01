@@ -22,7 +22,7 @@ Aplicación gratuita, privada y sin publicidad para acompañar a personas que qu
 | 0 | Auditoría ([informe](docs/auditoria/sprint-0.md)) | Hecho |
 | 1 | Base de datos local cifrada, repositorios y migración ([informe](docs/sprints/sprint-1.md)) | Hecho (falta prueba en dispositivo) |
 | 2 | Seguridad: PIN, biometría, protección de pantalla, núcleo criptográfico ([informe](docs/sprints/sprint-2.md)) | Hecho (falta prueba en dispositivo) |
-| 3 | Cuentas opcionales y backend | Pendiente |
+| 3 | Cuentas opcionales y backend Supabase ([informe](docs/sprints/sprint-3.md)) | Hecho (falta tu proyecto de Supabase) |
 | 4 | Sincronización cifrada | Pendiente |
 | 5 | Mejoras funcionales | Pendiente |
 | 6 | Diseño y accesibilidad | Pendiente |
@@ -40,6 +40,8 @@ src/app/         pantallas (Expo Router)
 src/components/  componentes de interfaz y minijuego
 src/data/        base de datos local cifrada, esquema, migraciones y repositorios
 src/security/    PIN, biometría, bloqueo, protección de pantalla y criptografía
+src/cloud/       cuenta opcional (Supabase) y sesión cifrada
+supabase/        esquema del servidor, seguridad por usuario (RLS) y sus pruebas
 src/program/     contenido del programa de 30 días (es / en)
 src/i18n/        textos de la interfaz (es / en)
 src/theme/       paleta, tipografía y modo oscuro
@@ -50,7 +52,8 @@ src/store/       estado de la interfaz
 
 ```bash
 npm install
-npm test                  # pruebas automáticas
+npm test                  # pruebas automáticas de la app
+npm run test:db           # pruebas de seguridad del servidor (Postgres local)
 npm run typecheck         # comprobación de tipos
 npx expo run:android      # compilación nativa local (requiere Android SDK)
 npm run build:apk         # APK con EAS (cuenta de Expo del propietario)

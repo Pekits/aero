@@ -42,3 +42,6 @@ yarn-error.*
 
 # web preview build
 preview-dist/
+
+# Supabase project config (public URL and anon key only — never the service_role key)
+.env

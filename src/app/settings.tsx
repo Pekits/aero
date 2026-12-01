@@ -1,6 +1,6 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Bell, BellOff, ChevronRight, Coffee, Database, ExternalLink, EyeOff, Fingerprint, Globe, Heart, KeyRound, LifeBuoy, Lock, Minus, Moon, Plus, ScanFace, Trash2, X } from 'lucide-react-native';
+import { Bell, BellOff, ChevronRight, Cloud, Coffee, Database, ExternalLink, EyeOff, Fingerprint, Globe, Heart, KeyRound, LifeBuoy, Lock, Minus, Moon, Plus, ScanFace, Trash2, X } from 'lucide-react-native';
 import React, { useState } from 'react';
 import { Linking, Platform, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
@@ -12,6 +12,7 @@ import { Button, Card, Field, IconBadge, Segmented, SectionTitle, T, Touch } fro
 import { useI18n } from '../i18n';
 import { cancelReminders, scheduleDailyReminder } from '../lib/native';
 import { pad } from '../lib/useNow';
+import { useAccount } from '../cloud/AccountProvider';
 import { useLock } from '../security/LockProvider';
 import { LOCK_TIMEOUTS, type LockTimeout } from '../security/policy';
 import { type Appearance, type Language, useStore } from '../store';
@@ -21,10 +22,11 @@ import { makeStyles, useTheme } from '../theme/ThemeProvider';
 export default function Settings() {
   const { state, actions, storage } = useStore();
   const lock = useLock();
+  const { account } = useAccount();
   const isNative = Platform.OS !== 'web';
   const { t, tl } = useI18n();
   const { toast, confirm } = useFeedback();
-  const { colors } = useTheme();
+  const { colors, shadow } = useTheme();
   const s = useStyles();
   const [draft, setDraft] = useState('');
   const { reminder } = state;
@@ -62,8 +64,20 @@ export default function Settings() {
 
   return (
     <Screen left={<BackButton />} title={t('settings.title')} subtitle={t('settings.subtitle')} bottomSpace={48}>
-      {/* Security & privacy */}
+      {/* Account & sync */}
       <Animated.View entering={FadeInDown.duration(400)}>
+        <Touch style={[s.accountCard, shadow(1)]} onPress={() => router.push('/account')} accessibilityRole="button">
+          <IconBadge icon={Cloud} />
+          <View style={{ flex: 1 }}>
+            <T v="h3">{t('account.entry')}</T>
+            <T v="small" style={{ marginTop: 2 }}>{account.status === 'signedIn' ? account.email : t('account.entryBody')}</T>
+          </View>
+          <ChevronRight size={20} color={colors.inkFaint} />
+        </Touch>
+      </Animated.View>
+
+      {/* Security & privacy */}
+      <Animated.View entering={FadeInDown.delay(30).duration(400)} style={{ marginTop: spacing.xl }}>
         <SectionTitle title={t('security.title')} />
         <Card style={{ gap: spacing.md }}>
           <View style={s.rowItem}>
@@ -325,6 +339,7 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   addBtn: { width: 52, height: 52, borderRadius: radius.md, backgroundColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
   rowItem: { flexDirection: 'row', alignItems: 'center', gap: 14 },
+  accountCard: { flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: colors.surface, borderRadius: radius.lg, padding: spacing.lg, borderWidth: 1, borderColor: colors.hairline },
   divided: { paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.hairline },
   badge: { fontFamily: fonts.bodyBold, fontSize: 12.5 },
   timeRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: spacing.md, paddingTop: spacing.md, borderTopWidth: 1, borderTopColor: colors.hairline },

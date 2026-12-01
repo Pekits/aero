@@ -11,6 +11,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { FeedbackProvider } from '../components/feedback';
+import { AccountProvider } from '../cloud/AccountProvider';
 import { configureNotifications } from '../lib/native';
 import { LockProvider } from '../security/LockProvider';
 import { breathTransition, fadeTransition, pageTransition, sheetTransition } from '../lib/transitions';
@@ -57,6 +58,7 @@ function RootStack() {
         <Stack.Screen name="settings" />
         <Stack.Screen name="lesson/[day]" />
         <Stack.Screen name="security-pin" options={sheetTransition} />
+        <Stack.Screen name="account" />
       </Stack>
     </>
   );
@@ -115,7 +117,9 @@ export default function RootLayout() {
               <StoreProvider>
                 <AppTheme>
                   <FeedbackProvider>
-                    <RootStack />
+                    <AccountProvider>
+                      <RootStack />
+                    </AccountProvider>
                   </FeedbackProvider>
                 </AppTheme>
               </StoreProvider>
