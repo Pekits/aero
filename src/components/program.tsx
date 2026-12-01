@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { Lock, Sparkles } from 'lucide-react-native';
+import { Lock } from 'lucide-react-native';
 
 import { useI18n } from '../i18n';
 import { programProgress } from '../lib/program';
@@ -17,19 +17,13 @@ export const toneColors = (t: Theme, tone: 'sky' | 'lilac' | 'sage' | 'dawn') =>
 
 /** Opens a lesson, or explains why it can't be opened yet. */
 export function useOpenLesson() {
-  const { state, actions } = useStore();
+  const { state } = useStore();
   const { t } = useI18n();
-  const { toast, confirm } = useFeedback();
+  const { toast } = useFeedback();
   return async (day: number) => {
     const p = programProgress(state);
     const st = p.status(day);
-    if (st === 'plus') {
-      const ok = await confirm({ title: t('program.plusTitle'), body: t('program.plusBody'), confirm: t('program.plusConfirm'), cancel: t('common.cancel') });
-      if (!ok) return;
-      actions.setPlus(true);
-      toast(t('program.plusOn'), Sparkles);
-      if (p.current !== null && day > p.current) return;
-    } else if (st === 'locked') {
+    if (st === 'locked') {
       toast(t('program.locked', { n: p.current ?? day }), Lock);
       return;
     }

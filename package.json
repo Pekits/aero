@@ -1,6 +1,6 @@
 {
   "name": "aero",
-  "version": "1.0.0",
+  "version": "0.4.0",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/fraunces": "^0.4.1",
@@ -41,7 +41,11 @@
     "start": "expo start",
     "android": "expo start --android",
     "ios": "expo start --ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "typecheck": "tsc --noEmit",
+    "build:web": "node scripts/build-pages.mjs",
+    "build:preview": "node scripts/build-preview.mjs",
+    "build:apk": "npx eas-cli@latest build -p android --profile apk"
   },
   "private": true
 }

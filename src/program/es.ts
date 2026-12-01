@@ -106,7 +106,7 @@ export const programEs: ProgramText = {
         'Dónde lo sientes en el cuerpo, qué intensidad tiene del 1 al 10, cómo cambia minuto a minuto. Cada ola que dejas pasar le enseña a tu cerebro que puede hacerlo.',
       ],
       key: 'No tienes que luchar contra la ola ni subirte a ella. Solo mirarla pasar.',
-      practice: ['Abre «Tengo un impulso» y elige «Surfear la ola».', 'Pruébalo ahora unos minutos, aunque no tengas un impulso, para conocerlo.', 'Así sabrás usarlo cuando lo necesites.'],
+      practice: ['Abre «Tengo un impulso» y elige «La ola».', 'Pruébalo ahora unos minutos, aunque no tengas un impulso, para conocerlo.', 'Así sabrás usarlo cuando lo necesites.'],
       prompt: '¿En qué parte del cuerpo sueles sentir un impulso?',
     },
     {

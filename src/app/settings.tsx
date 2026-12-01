@@ -1,10 +1,11 @@
 import Constants from 'expo-constants';
 import { router } from 'expo-router';
-import { Bell, Globe, LifeBuoy, Lock, Minus, Moon, Plus, Sparkles, Trash2, X } from 'lucide-react-native';
+import { Bell, ExternalLink, Globe, Heart, LifeBuoy, Lock, Minus, Moon, Plus, Trash2, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { Platform, Switch, View } from 'react-native';
+import { Linking, Platform, Switch, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 
+import { PROJECT } from '../config';
 import { useFeedback } from '../components/feedback';
 import { BackButton, Screen } from '../components/layout';
 import { Button, Card, Field, IconBadge, Segmented, SectionTitle, T, Touch } from '../components/ui';
@@ -120,19 +121,21 @@ export default function Settings() {
         </Card>
       </Animated.View>
 
-      {/* Aero Plus */}
+      {/* Support */}
       <Animated.View entering={FadeInDown.delay(150).duration(400)} style={{ marginTop: spacing.sm }}>
         <Card tone="sky">
           <View style={s.rowItem}>
-            <IconBadge icon={Sparkles} color={colors.lilac} bg={colors.lilacSoft} />
+            <IconBadge icon={Heart} color={colors.dawn} bg={colors.dawnSoft} />
             <View style={{ flex: 1 }}>
-              <T v="h3">{t('settings.plusTitle')}</T>
-              <T v="small" style={{ marginTop: 2, lineHeight: 18 }}>{t('settings.plusBody')}</T>
+              <T v="h3">{t('settings.supportTitle')}</T>
+              <T v="small" style={{ marginTop: 2, lineHeight: 18 }}>{t('settings.supportBody')}</T>
             </View>
           </View>
-          <View style={s.timeRow}>
-            <T v="bodyStrong">{t('settings.plusTest')}</T>
-            <Switch value={state.plus} onValueChange={actions.setPlus} {...switchColors} />
+          <View style={{ gap: 8, marginTop: spacing.md }}>
+            {PROJECT.donations.map((d) => (
+              <Button key={d.url} label={d.label} kind="dawn" icon={Heart} size="md" onPress={() => Linking.openURL(d.url)} />
+            ))}
+            <Button label={t('settings.supportCode')} kind="secondary" icon={ExternalLink} size="md" onPress={() => Linking.openURL(PROJECT.repoUrl)} />
           </View>
         </Card>
       </Animated.View>

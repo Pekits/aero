@@ -1,14 +1,14 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import { ArrowRight, Check, Clock, Lock, Sparkles } from 'lucide-react-native';
+import { ArrowRight, Check, Clock, Lock } from 'lucide-react-native';
 import React from 'react';
 import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { Screen } from '../../components/layout';
 import { toneColors, useOpenLesson } from '../../components/program';
-import { Card, IconBadge, Pill, T, Touch } from '../../components/ui';
+import { Card, IconBadge, T, Touch } from '../../components/ui';
 import { useI18n } from '../../i18n';
-import { FREE_DAYS, minutesFor, MODULES, moduleOf, programProgress, TOTAL_DAYS, useProgram } from '../../lib/program';
+import { minutesFor, MODULES, moduleOf, programProgress, TOTAL_DAYS, useProgram } from '../../lib/program';
 import { useStore } from '../../store';
 import { fonts, radius, spacing } from '../../theme';
 import { makeStyles, useTheme } from '../../theme/ThemeProvider';
@@ -107,12 +107,12 @@ export default function Program() {
                       style={[
                         s.num,
                         st === 'done' && { backgroundColor: theme.colors.sage, borderColor: theme.colors.sage },
-                        isNext && st !== 'plus' && { borderColor: c.fg, backgroundColor: c.bg },
+                        isNext && { borderColor: c.fg, backgroundColor: c.bg },
                       ]}
                     >
                       {st === 'done' ? (
                         <Check size={15} color="#fff" strokeWidth={3} />
-                      ) : st === 'locked' || (st === 'plus' && !isNext) ? (
+                      ) : st === 'locked' ? (
                         <Lock size={13} color={theme.colors.inkGhost} strokeWidth={2.2} />
                       ) : (
                         <T style={[s.numText, isNext && { color: c.fg }]}>{day}</T>
@@ -120,15 +120,11 @@ export default function Program() {
                     </View>
                     <View style={{ flex: 1 }}>
                       <T v="small" style={{ fontSize: 12 }}>{t('program.day', { n: day })}</T>
-                      <T style={[s.rowTitle, (st === 'locked' || st === 'plus') && !isNext && { color: theme.colors.inkFaint }]} numberOfLines={2}>
+                      <T style={[s.rowTitle, st === 'locked' && { color: theme.colors.inkFaint }]} numberOfLines={2}>
                         {lesson.title}
                       </T>
                     </View>
-                    {day > FREE_DAYS && !state.plus ? (
-                      <Pill label={t('program.plusBadge')} color={theme.colors.lilac} bg={theme.colors.lilacSoft} icon={Sparkles} />
-                    ) : (
-                      <T v="small">{t('program.minutes', { n: minutesFor(lesson) })}</T>
-                    )}
+                    <T v="small">{t('program.minutes', { n: minutesFor(lesson) })}</T>
                   </Touch>
                 );
               })}

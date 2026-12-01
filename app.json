@@ -3,7 +3,7 @@
     "name": "Aero",
     "slug": "aero",
     "scheme": "aero",
-    "version": "0.3.0",
+    "version": "0.4.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -15,7 +15,7 @@
     "android": {
       "package": "app.aero.recovery",
       "adaptiveIcon": {
-        "backgroundColor": "#E3EEFB",
+        "backgroundColor": "#4A6FD6",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
@@ -25,7 +25,13 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
-      "output": "single"
+      "output": "single",
+      "name": "Aero",
+      "shortName": "Aero",
+      "lang": "es",
+      "themeColor": "#3F6BD8",
+      "backgroundColor": "#F3F6FB",
+      "description": "Una app gratuita y privada para dejar la pornografía a tu ritmo: ayuda ante impulsos, programa de 30 días, diario y progreso."
     },
     "plugins": [
       [
@@ -50,6 +56,7 @@
           "color": "#3F6BD8"
         }
       ]
-    ]
+    ],
+    "description": "Aero: una app gratuita y privada para dejar la pornografía a tu ritmo."
   }
 }

@@ -8,7 +8,6 @@ import type { AppState } from '../store';
 import { startOfDay } from './stats';
 
 export const TOTAL_DAYS = 30;
-export const FREE_DAYS = 7;
 
 export const MODULES: { key: ModuleKey; from: number; to: number; icon: LucideIcon; tone: 'sky' | 'lilac' | 'sage' | 'dawn' }[] = [
   { key: 'understand', from: 1, to: 7, icon: Lightbulb, tone: 'sky' },
@@ -25,9 +24,9 @@ export function minutesFor(l: LessonText) {
   return Math.min(6, Math.max(3, Math.round(words / 70)));
 }
 
-export type LessonStatus = 'done' | 'current' | 'locked' | 'plus';
+export type LessonStatus = 'done' | 'current' | 'locked';
 
-export function programProgress(state: Pick<AppState, 'lessons' | 'plus'>, now = Date.now()) {
+export function programProgress(state: Pick<AppState, 'lessons'>, now = Date.now()) {
   const completed = Object.keys(state.lessons).length;
   let current: number | null = null;
   for (let d = 1; d <= TOTAL_DAYS; d++) {
@@ -40,7 +39,6 @@ export function programProgress(state: Pick<AppState, 'lessons' | 'plus'>, now =
   const doneToday = Object.values(state.lessons).some((l) => l.completedAt >= today);
   const status = (day: number): LessonStatus => {
     if (state.lessons[day]) return 'done';
-    if (day > FREE_DAYS && !state.plus) return 'plus';
     if (current !== null && day <= current) return 'current';
     return 'locked';
   };

@@ -9,6 +9,7 @@ import Svg, { Circle, Defs, LinearGradient as SvgLinear, Path, Stop } from 'reac
 import { StatusBar } from 'expo-status-bar';
 
 import { useFeedback } from '../components/feedback';
+import { Constellation } from '../components/Constellation';
 import { CloseButton } from '../components/layout';
 import { Button, Segmented, T, Touch } from '../components/ui';
 import { Orb, Wave } from '../components/visuals';
@@ -18,7 +19,7 @@ import { pad } from '../lib/useNow';
 import { useStore } from '../store';
 import { fonts, radius, SOS_GRADIENT, SOS_INK, spacing } from '../theme';
 
-type Mode = 'breathe' | 'wave';
+type Mode = 'breathe' | 'wave' | 'game';
 const BREATH = [
   { key: 'inhale', secs: 4, scale: 1 },
   { key: 'hold', secs: 4, scale: 1 },
@@ -33,7 +34,7 @@ export default function Sos() {
   const { t, tl } = useI18n();
   const { state, actions } = useStore();
   const { toast } = useFeedback();
-  const [mode, setMode] = useState<Mode>(params.mode === 'wave' ? 'wave' : 'breathe');
+  const [mode, setMode] = useState<Mode>(params.mode === 'wave' || params.mode === 'game' ? params.mode : 'breathe');
   const [done, setDone] = useState<Set<number>>(new Set());
 
   const resisted = () => {
@@ -76,11 +77,14 @@ export default function Sos() {
             options={[
               { key: 'breathe', label: t('sos.modeBreathe') },
               { key: 'wave', label: t('sos.modeWave') },
+              { key: 'game', label: t('sos.modeGame') },
             ]}
           />
         </View>
 
-        <View style={styles.glass}>{mode === 'breathe' ? <Breathing /> : <UrgeWave />}</View>
+        <Animated.View key={mode} entering={FadeIn.duration(320)} style={styles.glass}>
+          {mode === 'breathe' ? <Breathing /> : mode === 'wave' ? <UrgeWave /> : <Constellation />}
+        </Animated.View>
 
         {/* Reasons */}
         {state.reasons.length > 0 ? (

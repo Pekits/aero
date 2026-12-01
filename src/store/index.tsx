@@ -32,12 +32,12 @@ export type AppState = {
   reminder: { enabled: boolean; hour: number; minute: number };
   language: Language;
   appearance: Appearance;
-  /** Aero Plus. Payments arrive in a later phase; for now it's a test-mode switch. */
-  plus: boolean;
   /** Guided program: completed lessons by day number. */
   lessons: Record<number, LessonProgress>;
   /** Unsaved reflection text for lessons not completed yet. */
   drafts: Record<number, string>;
+  /** Best round reached in the Constellation game. */
+  gameBest: number;
 };
 
 const STORAGE_KEY = 'aero:state:v1';
@@ -54,9 +54,9 @@ export const initialState = (): AppState => ({
   reminder: { enabled: false, hour: 21, minute: 0 },
   language: 'system',
   appearance: 'system',
-  plus: false,
   lessons: {},
   drafts: {},
+  gameBest: 0,
 });
 
 const uid = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 8)}`;
@@ -72,9 +72,9 @@ type Actions = {
   setReminder: (r: AppState['reminder']) => void;
   setLanguage: (l: Language) => void;
   setAppearance: (a: Appearance) => void;
-  setPlus: (v: boolean) => void;
   saveReflection: (day: number, text: string) => void;
   completeLesson: (day: number, reflection: string) => void;
+  setGameBest: (round: number) => void;
   reset: () => void;
 };
 
@@ -139,7 +139,6 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setReminder: (reminder) => update((s) => ({ ...s, reminder })),
       setLanguage: (language) => update((s) => ({ ...s, language })),
       setAppearance: (appearance) => update((s) => ({ ...s, appearance })),
-      setPlus: (plus) => update((s) => ({ ...s, plus })),
       saveReflection: (day, text) =>
         update((s) =>
           s.lessons[day]
@@ -152,6 +151,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
           delete drafts[day];
           return { ...s, drafts, lessons: { ...s.lessons, [day]: { completedAt: s.lessons[day]?.completedAt ?? Date.now(), reflection } } };
         }),
+      setGameBest: (round) => update((s) => (round > s.gameBest ? { ...s, gameBest: round } : s)),
       reset: () => {
         storage.removeItem(STORAGE_KEY).catch(() => {});
         setState(initialState());

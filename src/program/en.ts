@@ -106,7 +106,7 @@ export const programEn: ProgramText = {
         'Where you feel it in your body, how strong it is from 1 to 10, how it changes minute by minute. Every wave you let pass teaches your brain that it can.',
       ],
       key: 'You don’t have to fight the wave or ride it. Just watch it pass.',
-      practice: ['Open “I have an urge” and choose “Surf the wave”.', 'Try it for a few minutes now, even without an urge, to get to know it.', 'That way you’ll know how to use it when you need it.'],
+      practice: ['Open “I have an urge” and choose “The wave”.', 'Try it for a few minutes now, even without an urge, to get to know it.', 'That way you’ll know how to use it when you need it.'],
       prompt: 'Where in your body do you usually feel an urge?',
     },
     {

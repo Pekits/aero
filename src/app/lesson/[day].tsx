@@ -47,13 +47,13 @@ export default function Lesson() {
     return () => clearTimeout(id);
   }, [text, day, actions]);
 
-  if (status === 'locked' || status === 'plus') {
+  if (status === 'locked') {
     return (
       <View style={[s.root, s.center]}>
         <SkyBackground />
         <IconBadge icon={Lock} size={60} />
         <T v="h2" style={{ marginTop: spacing.md, textAlign: 'center' }}>{lesson.title}</T>
-        <T style={{ textAlign: 'center', marginTop: 6 }}>{status === 'plus' ? t('program.plusBody') : t('program.locked', { n: programProgress(state).current ?? day })}</T>
+        <T style={{ textAlign: 'center', marginTop: 6 }}>{t('program.locked', { n: programProgress(state).current ?? day })}</T>
         <Button label={t('lesson.backToProgram')} kind="secondary" size="md" style={{ marginTop: spacing.xl }} onPress={() => router.back()} />
       </View>
     );
