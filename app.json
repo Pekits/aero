@@ -10,10 +10,10 @@
     "backgroundColor": "#F3F6FB",
     "ios": {
       "supportsTablet": false,
-      "bundleIdentifier": "app.aero.recovery"
+      "bundleIdentifier": "cl.pekits.aero"
     },
     "android": {
-      "package": "app.aero.recovery",
+      "package": "cl.pekits.aero",
       "adaptiveIcon": {
         "backgroundColor": "#4A6FD6",
         "foregroundImage": "./assets/android-icon-foreground.png",

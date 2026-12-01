@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 /**
- * Builds a self-contained web preview of Aero that works when served from any sub-path
- * (e.g. inside a claude.ai artifact), not only from the domain root.
+ * INTERNAL TEST HARNESS — never publish the output.
+ * Aero ships only as a native app; this web build exists so screens can be exercised with
+ * automated browser tests in development. It works when served from any sub-path.
  *
  *   node scripts/build-preview.mjs [outDir]   (default: preview-dist)
  *
