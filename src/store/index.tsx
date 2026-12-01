@@ -1,4 +1,4 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
+import { storage } from '../lib/storage';
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
 export const TRIGGERS = ['boredom', 'stress', 'loneliness', 'tiredness', 'anxiety', 'sadness', 'socialMedia', 'night', 'alone', 'other'] as const;
@@ -69,7 +69,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
-    AsyncStorage.getItem(STORAGE_KEY)
+    storage.getItem(STORAGE_KEY)
       .then((raw) => {
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<AppState>;
@@ -84,7 +84,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
     if (!hydrated) return;
     if (saveTimer.current) clearTimeout(saveTimer.current);
     saveTimer.current = setTimeout(() => {
-      AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
+      storage.setItem(STORAGE_KEY, JSON.stringify(state)).catch(() => {});
     }, 250);
   }, [state, hydrated]);
 
@@ -120,7 +120,7 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
       setReminder: (reminder) => update((s) => ({ ...s, reminder })),
       setLanguage: (language) => update((s) => ({ ...s, language })),
       reset: () => {
-        AsyncStorage.removeItem(STORAGE_KEY).catch(() => {});
+        storage.removeItem(STORAGE_KEY).catch(() => {});
         setState(initialState());
       },
     }),

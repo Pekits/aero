@@ -54,15 +54,20 @@ export const gradients = {
 export const spacing = { xxs: 4, xs: 8, sm: 12, md: 16, lg: 20, xl: 24, xxl: 32, xxxl: 44 } as const;
 export const radius = { sm: 12, md: 18, lg: 24, xl: 32, pill: 999 } as const;
 
+// On web the family string goes straight into CSS, so it can carry a fallback stack
+// in case a font file can't load. Native needs the bare registered name.
+const serif = (f: string) => (Platform.OS === 'web' ? `${f}, "Iowan Old Style", Georgia, serif` : f);
+const sans = (f: string) => (Platform.OS === 'web' ? `${f}, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif` : f);
+
 export const fonts = {
-  display: 'Fraunces_500Medium',
-  displayItalic: 'Fraunces_400Regular_Italic',
-  displaySemi: 'Fraunces_600SemiBold',
-  body: 'Manrope_400Regular',
-  bodyMedium: 'Manrope_500Medium',
-  bodySemi: 'Manrope_600SemiBold',
-  bodyBold: 'Manrope_700Bold',
-} as const;
+  display: serif('Fraunces_500Medium'),
+  displayItalic: serif('Fraunces_400Regular_Italic'),
+  displaySemi: serif('Fraunces_600SemiBold'),
+  body: sans('Manrope_400Regular'),
+  bodyMedium: sans('Manrope_500Medium'),
+  bodySemi: sans('Manrope_600SemiBold'),
+  bodyBold: sans('Manrope_700Bold'),
+};
 
 export const type = {
   hero: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.6, color: colors.ink },

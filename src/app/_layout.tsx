@@ -4,7 +4,8 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import type { ErrorBoundaryProps } from 'expo-router';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -13,6 +14,19 @@ import { StoreProvider, useStore } from '../store';
 import { colors, MAX_WIDTH } from '../theme';
 
 SplashScreen.preventAutoHideAsync().catch(() => {});
+
+/** Shown instead of a blank screen if anything throws while rendering. */
+export function ErrorBoundary({ error, retry }: ErrorBoundaryProps) {
+  return (
+    <View style={styles.error}>
+      <Text style={styles.errorTitle}>Algo no ha cargado bien</Text>
+      <Text style={styles.errorBody}>{error.message}</Text>
+      <Pressable onPress={retry} style={styles.errorBtn}>
+        <Text style={styles.errorBtnText}>Reintentar</Text>
+      </Pressable>
+    </View>
+  );
+}
 
 function RootStack() {
   const { hydrated } = useStore();
@@ -72,6 +86,11 @@ export default function RootLayout() {
 }
 
 const styles = StyleSheet.create({
+  error: { flex: 1, alignItems: 'center', justifyContent: 'center', padding: 32, backgroundColor: colors.bg, gap: 12 },
+  errorTitle: { fontSize: 20, fontWeight: '700', color: colors.ink, textAlign: 'center' },
+  errorBody: { fontSize: 14, color: colors.inkSoft, textAlign: 'center' },
+  errorBtn: { marginTop: 8, backgroundColor: colors.sky, paddingHorizontal: 22, paddingVertical: 12, borderRadius: 999 },
+  errorBtnText: { color: '#fff', fontWeight: '700' },
   webOuter: { flex: 1, alignItems: 'center', backgroundColor: colors.bgDeep },
   webInner: { flex: 1, width: '100%', maxWidth: MAX_WIDTH, overflow: 'hidden', backgroundColor: colors.bg },
 });
