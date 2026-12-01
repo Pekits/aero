@@ -3,10 +3,10 @@
     "name": "Aero",
     "slug": "aero",
     "scheme": "aero",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "automatic",
     "backgroundColor": "#F3F6FB",
     "ios": {
       "supportsTablet": false,
@@ -28,7 +28,12 @@
       "output": "single"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
       "expo-font",
       "expo-localization",
       [

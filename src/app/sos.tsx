@@ -1,6 +1,6 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, Leaf, MessageCircle, Pause, Phone, Play, RotateCcw } from 'lucide-react-native';
+import { Check, Leaf, Mail, MessageCircle, Pause, Phone, Play, RotateCcw } from 'lucide-react-native';
 import React, { useEffect, useMemo, useState } from 'react';
 import { Linking, Platform, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
@@ -16,7 +16,7 @@ import { useI18n } from '../i18n';
 import { haptic } from '../lib/native';
 import { pad } from '../lib/useNow';
 import { useStore } from '../store';
-import { colors, fonts, gradients, radius, spacing } from '../theme';
+import { fonts, radius, SOS_GRADIENT, SOS_INK, spacing } from '../theme';
 
 type Mode = 'breathe' | 'wave';
 const BREATH = [
@@ -51,7 +51,7 @@ export default function Sos() {
   return (
     <View style={{ flex: 1 }}>
       <StatusBar style="light" />
-      <LinearGradient colors={gradients.sos} style={StyleSheet.absoluteFill} />
+      <LinearGradient colors={SOS_GRADIENT} style={StyleSheet.absoluteFill} />
       <View style={styles.bottomWaves} pointerEvents="none">
         <Wave color="rgba(155,180,255,0.08)" height={140} amp={16} duration={9000} />
         <Wave color="rgba(155,180,255,0.07)" height={100} amp={12} duration={7000} reverse style={styles.abs} />
@@ -97,6 +97,17 @@ export default function Sos() {
           </Animated.View>
         ) : null}
 
+        {/* Letter written in lesson 29 */}
+        {state.lessons[29]?.reflection ? (
+          <Animated.View entering={FadeIn.delay(200)}>
+            <T v="overline" style={styles.darkOverline}>{t('sos.letterTitle')}</T>
+            <View style={styles.letter}>
+              <Mail size={18} color="#F6C9A8" strokeWidth={2} />
+              <T style={styles.letterText}>{state.lessons[29].reflection}</T>
+            </View>
+          </Animated.View>
+        ) : null}
+
         {/* Actions */}
         <T v="overline" style={styles.darkOverline}>{t('sos.actionsTitle')}</T>
         <View style={styles.list}>
@@ -115,7 +126,7 @@ export default function Sos() {
                 accessibilityRole="checkbox"
                 accessibilityState={{ checked: on }}
               >
-                <View style={[styles.tick, on && styles.tickOn]}>{on ? <Check size={14} color={colors.ink} strokeWidth={3} /> : null}</View>
+                <View style={[styles.tick, on && styles.tickOn]}>{on ? <Check size={14} color={SOS_INK} strokeWidth={3} /> : null}</View>
                 <T style={[styles.actionText, on && { color: 'rgba(255,255,255,0.5)', textDecorationLine: 'line-through' }]}>{a}</T>
               </Touch>
             );
@@ -267,7 +278,7 @@ function UrgeWave() {
           style={styles.playBtn}
           accessibilityLabel={running ? t('sos.wavePause') : t('sos.waveStart')}
         >
-          {finished ? <RotateCcw size={20} color={colors.ink} /> : running ? <Pause size={20} color={colors.ink} fill={colors.ink} /> : <Play size={20} color={colors.ink} fill={colors.ink} />}
+          {finished ? <RotateCcw size={20} color={SOS_INK} /> : running ? <Pause size={20} color={SOS_INK} fill={SOS_INK} /> : <Play size={20} color={SOS_INK} fill={SOS_INK} />}
         </Touch>
       </View>
 
@@ -317,7 +328,7 @@ const styles = StyleSheet.create({
   orbArea: { width: 250, height: 250, alignItems: 'center', justifyContent: 'center' },
   orbRing: { position: 'absolute', width: 236, height: 236, borderRadius: 118, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
   orbLabel: { position: 'absolute', alignItems: 'center' },
-  phase: { fontFamily: fonts.displaySemi, fontSize: 26, color: colors.ink, letterSpacing: -0.3 },
+  phase: { fontFamily: fonts.displaySemi, fontSize: 26, color: SOS_INK, letterSpacing: -0.3 },
   phaseCount: { fontFamily: fonts.bodyBold, fontSize: 15, color: 'rgba(24,34,58,0.55)', marginTop: 2 },
   breathDots: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
   breathDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)' },
@@ -335,6 +346,8 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.10)',
     gap: 10,
   },
+  letter: { padding: spacing.lg, borderRadius: radius.lg, backgroundColor: 'rgba(246,201,168,0.10)', borderWidth: 1, borderColor: 'rgba(246,201,168,0.22)', gap: 10 },
+  letterText: { fontFamily: fonts.displayItalic, fontSize: 17, lineHeight: 26, color: '#FFF4EC' },
   reasonText: { fontFamily: fonts.bodySemi, fontSize: 15, lineHeight: 21, color: '#fff' },
   list: { borderRadius: radius.lg, backgroundColor: 'rgba(255,255,255,0.06)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.08)', overflow: 'hidden' },
   action: { flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: spacing.md, paddingVertical: 15 },

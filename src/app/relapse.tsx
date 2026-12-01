@@ -1,7 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { Heart } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 
 import { useFeedback } from '../components/feedback';
@@ -12,9 +12,12 @@ import { useI18n } from '../i18n';
 import { splitDuration } from '../lib/stats';
 import { TRIGGER_ICONS } from '../lib/triggers';
 import { TRIGGERS, type TriggerKey, useStore } from '../store';
-import { colors, fonts, spacing } from '../theme';
+import { fonts, radius, spacing } from '../theme';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 
 export default function Relapse() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const params = useLocalSearchParams<{ triggers?: string; note?: string; intensity?: string }>();
   const { t } = useI18n();
   const { state, actions } = useStore();
@@ -72,8 +75,8 @@ export default function Relapse() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, shadow }) => ({
   streak: { marginTop: spacing.xl, gap: 4 },
   streakValue: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: colors.ink, letterSpacing: -0.6, marginBottom: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-});
+}));

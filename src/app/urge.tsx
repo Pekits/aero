@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Check, RotateCcw } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useFeedback } from '../components/feedback';
 import { SheetScreen } from '../components/layout';
@@ -10,11 +10,14 @@ import { useI18n } from '../i18n';
 import { haptic } from '../lib/native';
 import { TRIGGER_ICONS } from '../lib/triggers';
 import { type Outcome, TRIGGERS, type TriggerKey, useStore } from '../store';
-import { colors, fonts, radius, spacing } from '../theme';
+import { fonts, radius, spacing } from '../theme';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 
 const INTENSITY_COLORS = ['#9CC7B5', '#B8C77A', '#E5B45A', '#EB9063', '#DD6B6B'];
 
 export default function UrgeLog() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const { t, tl } = useI18n();
   const { actions } = useStore();
   const { toast } = useFeedback();
@@ -100,6 +103,8 @@ export default function UrgeLog() {
 }
 
 function OutcomeCard({ label, on, onPress, tone }: { label: string; on: boolean; onPress: () => void; tone: 'sage' | 'dawn' }) {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const c = tone === 'sage' ? colors.sage : colors.dawn;
   const bg = tone === 'sage' ? colors.sageSoft : colors.dawnSoft;
   const Icon = tone === 'sage' ? Check : RotateCcw;
@@ -113,7 +118,7 @@ function OutcomeCard({ label, on, onPress, tone }: { label: string; on: boolean;
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, shadow }) => ({
   intensityRow: { flexDirection: 'row', gap: 8 },
   level: {
     flex: 1,
@@ -122,7 +127,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.hairline,
-    backgroundColor: 'rgba(255,255,255,0.6)',
+    backgroundColor: colors.surfaceSoft,
     gap: 8,
   },
   bars: { flexDirection: 'row', alignItems: 'flex-end', gap: 2, height: 26 },
@@ -138,8 +143,8 @@ const styles = StyleSheet.create({
     borderRadius: radius.md,
     borderWidth: 1.5,
     borderColor: colors.hairline,
-    backgroundColor: 'rgba(255,255,255,0.6)',
+    backgroundColor: colors.surfaceSoft,
   },
   outcomeIcon: { width: 30, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center' },
   outcomeLabel: { fontFamily: fonts.bodyBold, fontSize: 15, color: colors.inkSoft },
-});
+}));

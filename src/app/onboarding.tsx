@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { ArrowLeft, Check, Lock, Minus, Plus, X } from 'lucide-react-native';
 import React, { useState } from 'react';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native';
 import Animated, { FadeInDown, FadeInRight } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -10,11 +10,14 @@ import { Orb, SkyBackground, Wave } from '../components/visuals';
 import { useI18n } from '../i18n';
 import { haptic } from '../lib/native';
 import { useStore } from '../store';
-import { colors, fonts, radius, shadow, spacing } from '../theme';
+import { fonts, radius, spacing } from '../theme';
+import { makeStyles, useTheme } from '../theme/ThemeProvider';
 
 const TOTAL = 4;
 
 export default function Onboarding() {
+  const styles = useStyles();
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { t, tl } = useI18n();
   const { actions } = useStore();
@@ -186,9 +189,9 @@ export default function Onboarding() {
   );
 }
 
-const styles = StyleSheet.create({
+const useStyles = makeStyles(({ colors, shadow }) => ({
   top: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: spacing.lg },
-  back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.8)', borderWidth: 1, borderColor: colors.hairline },
+  back: { width: 40, height: 40, borderRadius: 20, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.surfaceGlass, borderWidth: 1, borderColor: colors.hairline },
   dots: { flexDirection: 'row', gap: 6 },
   dot: { width: 7, height: 7, borderRadius: 4, backgroundColor: colors.inkGhost, opacity: 0.6 },
   dotOn: { width: 26, backgroundColor: colors.sky, opacity: 1 },
@@ -215,4 +218,4 @@ const styles = StyleSheet.create({
     borderColor: colors.hairline,
   },
   footer: { paddingHorizontal: spacing.xl, paddingTop: spacing.sm },
-});
+}));
