@@ -4,6 +4,9 @@
 
 <p align="center">
   <b>Gratis · Sin anuncios · Sin cuentas · Tus datos solo en tu móvil · Código abierto</b><br>
+  <img alt="Licencia MIT" src="https://img.shields.io/badge/licencia-MIT-3F6BD8">
+  <img alt="Plataformas" src="https://img.shields.io/badge/Android%20%C2%B7%20iOS%20%C2%B7%20Web-Expo-18223A">
+  <img alt="Idiomas" src="https://img.shields.io/badge/idiomas-espa%C3%B1ol%20%C2%B7%20ingl%C3%A9s-3E9F7E"><br>
   <a href="https://pekits.github.io/aero/">Abrir la app web</a> ·
   <a href="#instalar">Instalar</a> ·
   <a href="#apoya-el-proyecto">Apoyar el proyecto</a>
@@ -66,7 +69,7 @@ Aero es y seguirá siendo gratuita. Si te ayuda, puedes:
 
 - Darle una ⭐ al repositorio para que llegue a más gente.
 - Compartirla con quien la necesite.
-- Hacer una donación (próximamente, enlaces en `src/config.ts`).
+- Invitarme a un café en Ko-fi (enlace próximamente).
 - Proponer mejoras o avisar de errores en [Issues](https://github.com/pekits/aero/issues).
 
 ## Desarrollo
@@ -106,7 +109,7 @@ La web se publica sola en GitHub Pages con cada cambio en `main` (`.github/workf
 
 ## Licencia
 
-Por definir.
+[MIT](LICENSE) © 2026 Pekits. Puedes usar, modificar y compartir el código citando la autoría.
 
 ---
 

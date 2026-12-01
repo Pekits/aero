@@ -47,5 +47,12 @@
     "build:preview": "node scripts/build-preview.mjs",
     "build:apk": "npx eas-cli@latest build -p android --profile apk"
   },
-  "private": true
+  "private": true,
+  "license": "MIT",
+  "description": "Aero: app gratuita y privada para dejar la pornograf\u00eda a tu ritmo.",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pekits/aero.git"
+  },
+  "homepage": "https://pekits.github.io/aero/"
 }
