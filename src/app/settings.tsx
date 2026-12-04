@@ -258,7 +258,8 @@ export default function Settings() {
             </View>
           </View>
           <View style={{ gap: 8, marginTop: spacing.md }}>
-            {PROJECT.donations.map((d) => (
+            {/* Google Play: no external donation links in the Android build (payments policy). */}
+            {Platform.OS !== 'android' && PROJECT.donations.map((d) => (
               <Button key={d.url} label={t('settings.donateWith', { name: d.label })} kind="dawn" icon={Coffee} size="md" onPress={() => Linking.openURL(d.url)} />
             ))}
             <Button label={t('settings.supportCode')} kind="secondary" icon={ExternalLink} size="md" onPress={() => Linking.openURL(PROJECT.repoUrl)} />
