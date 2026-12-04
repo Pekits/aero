@@ -80,3 +80,9 @@ export function greetingKey(now = new Date()) {
   if (h >= 20) return 'evening';
   return 'night';
 }
+
+/** Days without porn across all streaks, past and current. A relapse never takes these away. */
+export function totalCalmDays(state: Pick<AppState, 'pastStreaks' | 'streakStart'>, now = Date.now()) {
+  const past = state.pastStreaks.reduce((a, p) => a + Math.max(0, p.end - p.start), 0);
+  return Math.floor((past + Math.max(0, now - state.streakStart)) / DAY);
+}

@@ -58,6 +58,9 @@ export const es = {
     todayOvercome: { one: '{{n}} impulso superado hoy', other: '{{n}} impulsos superados hoy' },
     subtitle: 'Un día a la vez. Hoy también cuenta.',
     settings: 'Ajustes',
+    totalCalm: { one: '{{n}} día en calma en total', other: '{{n}} días en calma en total' },
+    totalCalmHint: 'Cada día cuenta, también los de antes de una recaída.',
+    tools: 'Herramientas',
   },
   program: {
     title: 'Programa',
@@ -402,6 +405,7 @@ export const es = {
     reasons: 'Mis motivos',
     addReason: 'Añadir motivo',
     help: 'Ayuda profesional',
+    helpLines: 'Ver líneas de ayuda',
     helpBody:
       'Si sientes que no puedes parar o te causa malestar, un psicólogo especializado en conductas compulsivas puede ayudarte mucho. Si alguna vez tienes pensamientos de hacerte daño, llama a los servicios de emergencia de tu país.',
     privacy: 'Privacidad',

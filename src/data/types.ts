@@ -42,6 +42,11 @@ export type AppState = {
   drafts: Record<number, string>;
   /** Best round reached in the Constellation game. */
   gameBest: number;
+  /**
+   * Private data of each help module (`src/modules`), keyed by module id. Each module owns the
+   * shape of its value; the data layer stores it as JSON and never interprets it.
+   */
+  modules: Record<string, unknown>;
 };
 
 export const initialState = (now = Date.now()): AppState => ({
@@ -59,6 +64,7 @@ export const initialState = (now = Date.now()): AppState => ({
   lessons: {},
   drafts: {},
   gameBest: 0,
+  modules: {},
 });
 
 /** Settings stored as key/value pairs. */
@@ -87,4 +93,5 @@ export type Op =
   | { t: 'reasons.set'; reasons: string[] }
   | { t: 'lesson.reflection'; day: number; text: string }
   | { t: 'lesson.complete'; day: number; completedAt: number; reflection: string }
+  | { t: 'module.set'; module: string; value: unknown }
   | { t: 'reset' };

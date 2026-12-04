@@ -66,6 +66,20 @@ export const MIGRATIONS: { version: number; sql: string }[] = [
       );
     `,
   },
+  {
+    // Help modules (src/modules): one JSON document per module, so new tools can be added
+    // without a schema change each time.
+    version: 2,
+    sql: `
+      CREATE TABLE module_data (
+        module TEXT PRIMARY KEY NOT NULL,
+        value TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        updated_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+    `,
+  },
 ];
 
 export const SCHEMA_VERSION = MIGRATIONS[MIGRATIONS.length - 1].version;

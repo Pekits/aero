@@ -22,6 +22,8 @@ type Actions = {
   saveReflection: (day: number, text: string) => void;
   completeLesson: (day: number, reflection: string) => void;
   setGameBest: (round: number) => void;
+  /** Replaces a help module's private data. `update` receives the current value (or undefined). */
+  setModuleData: (module: string, update: (prev: unknown) => unknown) => void;
   reset: () => void;
 };
 
@@ -141,6 +143,11 @@ export function StoreProvider({ children }: { children: React.ReactNode }) {
         }),
       setGameBest: (round) =>
         dispatch((s) => (round > s.gameBest ? { next: { ...s, gameBest: round }, ops: [{ t: 'setting', key: 'gameBest', value: round }] } : null)),
+      setModuleData: (module, update) =>
+        dispatch((s) => {
+          const value = update(s.modules[module]);
+          return { next: { ...s, modules: { ...s.modules, [module]: value } }, ops: [{ t: 'module.set', module, value }] };
+        }),
       reset: () => dispatch(() => ({ next: initialState(clock.now()), ops: [{ t: 'reset' }] })),
     };
   }, [dispatch]);
