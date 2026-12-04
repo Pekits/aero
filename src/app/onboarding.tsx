@@ -25,8 +25,10 @@ export default function Onboarding() {
   const [daysAgo, setDaysAgo] = useState(0);
   const [reasons, setReasons] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
+  const [isAdult, setIsAdult] = useState(false);
 
   const next = () => {
+    if (step === 0 && !isAdult) return;
     if (step < TOTAL - 1) {
       setStep(step + 1);
       return;
@@ -89,6 +91,21 @@ export default function Onboarding() {
                     </Animated.View>
                   ))}
                 </View>
+                <Card tone="soft" style={{ marginTop: spacing.xl, gap: 14 }}>
+                  <T v="small">{t('onboarding.disclaimer')}</T>
+                  <Touch
+                    onPress={() => setIsAdult(!isAdult)}
+                    style={styles.point}
+                    accessibilityRole="checkbox"
+                    accessibilityState={{ checked: isAdult }}
+                    accessibilityLabel={t('onboarding.ageConfirm')}
+                  >
+                    <View style={[styles.box, isAdult && styles.boxOn]}>
+                      {isAdult && <Check size={14} color="#fff" strokeWidth={2.8} />}
+                    </View>
+                    <T v="bodyStrong" style={{ flex: 1, fontSize: 15 }}>{t('onboarding.ageConfirm')}</T>
+                  </Touch>
+                </Card>
               </View>
             )}
 
@@ -182,7 +199,14 @@ export default function Onboarding() {
 
         <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
           <T v="small" style={{ textAlign: 'center', marginBottom: 10 }}>{t('onboarding.step', { n: step + 1, total: TOTAL })}</T>
-          <Button label={step === TOTAL - 1 ? t('onboarding.start') : t('common.continue')} onPress={next} />
+          {step === 0 && !isAdult && (
+            <T v="small" style={{ textAlign: 'center', marginBottom: 10 }}>{t('onboarding.ageRequired')}</T>
+          )}
+          <Button
+            label={step === TOTAL - 1 ? t('onboarding.start') : t('common.continue')}
+            onPress={next}
+            disabled={step === 0 && !isAdult}
+          />
         </View>
       </KeyboardAvoidingView>
     </View>
@@ -199,6 +223,8 @@ const useStyles = makeStyles(({ colors, shadow }) => ({
   hero: { height: 240, alignItems: 'center', justifyContent: 'center', marginBottom: spacing.lg, marginHorizontal: -spacing.xl },
   heroWaves: { position: 'absolute', left: 0, right: 0, bottom: 6, height: 70 },
   point: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  box: { width: 26, height: 26, borderRadius: 8, borderWidth: 2, borderColor: colors.sky, alignItems: 'center', justifyContent: 'center' },
+  boxOn: { backgroundColor: colors.sky },
   check: { width: 26, height: 26, borderRadius: 13, backgroundColor: colors.skySoft, alignItems: 'center', justifyContent: 'center' },
   counterCard: { marginTop: spacing.xl, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: spacing.xl },
   round: { width: 52, height: 52, borderRadius: 26, backgroundColor: colors.skyMist, borderWidth: 1, borderColor: colors.hairline, alignItems: 'center', justifyContent: 'center' },
