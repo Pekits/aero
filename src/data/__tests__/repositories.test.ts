@@ -131,3 +131,25 @@ describe('settings and state', () => {
     db.close();
   });
 });
+
+describe('module data', () => {
+  test('is stored per module as JSON, overwritten on save and loaded into the state', async () => {
+    const { db, repos } = await setup();
+    await repos.modules.set('ifThen', { plans: [{ id: '1', when: 'Noche', then: 'Leer' }] });
+    await repos.modules.set('checkin', { days: {} });
+    await repos.modules.set('ifThen', { plans: [] });
+    expect(await repos.modules.getAll()).toEqual({ ifThen: { plans: [] }, checkin: { days: {} } });
+    expect((await repos.loadState()).modules).toEqual({ ifThen: { plans: [] }, checkin: { days: {} } });
+    db.close();
+  });
+
+  test('a corrupt value is ignored and the wipe removes module data', async () => {
+    const { db, repos } = await setup();
+    await db.run("INSERT INTO module_data (module, value, created_at, updated_at) VALUES ('x', '{roto', 1, 1)");
+    await repos.applyAll([{ t: 'module.set', module: 'ok', value: [1, 2] }]);
+    expect(await repos.modules.getAll()).toEqual({ ok: [1, 2] });
+    await repos.wipe();
+    expect(await db.all('SELECT * FROM module_data')).toEqual([]);
+    db.close();
+  });
+});

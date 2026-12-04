@@ -57,6 +57,7 @@ function RootStack() {
         <Stack.Screen name="relapse" options={sheetTransition} />
         <Stack.Screen name="settings" />
         <Stack.Screen name="lesson/[day]" />
+        <Stack.Screen name="tool/[id]" />
         <Stack.Screen name="security-pin" options={sheetTransition} />
         <Stack.Screen name="account" />
       </Stack>

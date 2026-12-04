@@ -295,6 +295,13 @@ export default function Settings() {
             <T v="h3" style={{ flex: 1 }}>{t('settings.help')}</T>
           </View>
           <T style={{ marginTop: spacing.sm, fontSize: 14.5, lineHeight: 21 }}>{t('settings.helpBody')}</T>
+          <Button
+            label={t('settings.helpLines')}
+            kind="secondary"
+            size="md"
+            onPress={() => router.push({ pathname: '/tool/[id]', params: { id: 'crisis' } })}
+            style={{ marginTop: spacing.md }}
+          />
         </Card>
         <Card>
           <View style={s.rowItem}>

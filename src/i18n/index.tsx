@@ -17,13 +17,13 @@ function systemLang(): Lang {
   }
 }
 
-type Params = Record<string, string | number>;
+export type Params = Record<string, string | number>;
 
-function lookup(dict: Dict, key: string): unknown {
+export function lookup(dict: object, key: string): unknown {
   return key.split('.').reduce<unknown>((o, k) => (o && typeof o === 'object' ? (o as Record<string, unknown>)[k] : undefined), dict);
 }
 
-function interpolate(s: string, params?: Params) {
+export function interpolate(s: string, params?: Params) {
   if (!params) return s;
   return s.replace(/\{\{(\w+)\}\}/g, (_, k) => (params[k] !== undefined ? String(params[k]) : ''));
 }

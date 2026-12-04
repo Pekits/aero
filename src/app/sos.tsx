@@ -1,32 +1,38 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router, useLocalSearchParams } from 'expo-router';
-import { Check, Leaf, Mail, MessageCircle, Pause, Phone, Play, RotateCcw } from 'lucide-react-native';
-import React, { useEffect, useMemo, useState } from 'react';
-import { Linking, Platform, ScrollView, StyleSheet, View, type LayoutChangeEvent } from 'react-native';
-import Animated, { Easing, FadeIn, FadeInDown, useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import { Check, Leaf, Mail, MessageCircle, Phone } from 'lucide-react-native';
+import React, { useState } from 'react';
+import { Linking, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import Svg, { Circle, Defs, LinearGradient as SvgLinear, Path, Stop } from 'react-native-svg';
 import { StatusBar } from 'expo-status-bar';
 
 import { useFeedback } from '../components/feedback';
-import { Constellation } from '../components/Constellation';
 import { CloseButton } from '../components/layout';
-import { Button, Segmented, T, Touch } from '../components/ui';
-import { Orb, Wave } from '../components/visuals';
+import { Button, T, Touch } from '../components/ui';
+import { Wave } from '../components/visuals';
 import { useI18n } from '../i18n';
 import { haptic } from '../lib/native';
-import { pad } from '../lib/useNow';
+import { type HelpModule, sosPanels, sosSections, useModuleI18n } from '../modules';
 import { useStore } from '../store';
 import { fonts, radius, SOS_GRADIENT, SOS_INK, spacing } from '../theme';
 
-type Mode = 'breathe' | 'wave' | 'game';
-const BREATH = [
-  { key: 'inhale', secs: 4, scale: 1 },
-  { key: 'hold', secs: 4, scale: 1 },
-  { key: 'exhale', secs: 6, scale: 0.62 },
-] as const;
-const CYCLE = BREATH.reduce((a, b) => a + b.secs, 0);
-const WAVE_SECONDS = 600;
+const PANELS = sosPanels();
+const SECTIONS = sosSections();
+const TOP_SECTIONS = SECTIONS.filter((m) => m.sosSectionPlacement !== 'bottom');
+const BOTTOM_SECTIONS = SECTIONS.filter((m) => m.sosSectionPlacement === 'bottom');
+
+/** Tab label of an SOS panel, in the module's own strings. */
+function PanelTab({ mod, on, onPress }: { mod: HelpModule; on: boolean; onPress: () => void }) {
+  const { t } = useModuleI18n(mod);
+  const Icon = mod.icon;
+  return (
+    <Touch onPress={onPress} style={[styles.tab, on && styles.tabOn]} accessibilityRole="tab" accessibilityState={{ selected: on }}>
+      <Icon size={16} color={on ? SOS_INK : 'rgba(255,255,255,0.75)'} strokeWidth={2.2} />
+      <T style={[styles.tabText, on && { color: SOS_INK }]}>{t('sosLabel') !== 'sosLabel' ? t('sosLabel') : t('title')}</T>
+    </Touch>
+  );
+}
 
 export default function Sos() {
   const insets = useSafeAreaInsets();
@@ -34,7 +40,8 @@ export default function Sos() {
   const { t, tl } = useI18n();
   const { state, actions } = useStore();
   const { toast } = useFeedback();
-  const [mode, setMode] = useState<Mode>(params.mode === 'wave' || params.mode === 'game' ? params.mode : 'breathe');
+  const [mode, setMode] = useState<string>(PANELS.some((m) => m.id === params.mode) ? String(params.mode) : PANELS[0].id);
+  const Panel = (PANELS.find((m) => m.id === mode) ?? PANELS[0]).SosPanel!;
   const [done, setDone] = useState<Set<number>>(new Set());
 
   const resisted = () => {
@@ -69,21 +76,20 @@ export default function Sos() {
           <T style={{ color: 'rgba(255,255,255,0.72)', marginTop: 8 }}>{t('sos.subtitle')}</T>
         </Animated.View>
 
-        <View style={{ marginTop: spacing.xl }}>
-          <Segmented
-            dark
-            value={mode}
-            onChange={setMode}
-            options={[
-              { key: 'breathe', label: t('sos.modeBreathe') },
-              { key: 'wave', label: t('sos.modeWave') },
-              { key: 'game', label: t('sos.modeGame') },
-            ]}
-          />
-        </View>
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={{ marginTop: spacing.xl, marginHorizontal: -spacing.lg }}
+          contentContainerStyle={{ gap: 8, paddingHorizontal: spacing.lg }}
+          accessibilityRole="tablist"
+        >
+          {PANELS.map((m) => (
+            <PanelTab key={m.id} mod={m} on={m.id === mode} onPress={() => setMode(m.id)} />
+          ))}
+        </ScrollView>
 
         <Animated.View key={mode} entering={FadeIn.duration(320)} style={styles.glass}>
-          {mode === 'breathe' ? <Breathing /> : mode === 'wave' ? <UrgeWave /> : <Constellation />}
+          <Panel />
         </Animated.View>
 
         {/* Reasons */}
@@ -111,6 +117,12 @@ export default function Sos() {
             </View>
           </Animated.View>
         ) : null}
+
+        {/* Help modules: blocks shown after the reasons (e.g. the if… then… plan) */}
+        {TOP_SECTIONS.map((m) => {
+          const Section = m.SosSection!;
+          return <Section key={m.id} />;
+        })}
 
         {/* Actions */}
         <T v="overline" style={styles.darkOverline}>{t('sos.actionsTitle')}</T>
@@ -155,6 +167,11 @@ export default function Sos() {
             <T style={{ color: 'rgba(255,255,255,0.72)', fontFamily: fonts.bodyMedium, fontSize: 14.5, lineHeight: 21 }}>{t('sos.noPartner')}</T>
           </Touch>
         )}
+
+        {BOTTOM_SECTIONS.map((m) => {
+          const Section = m.SosSection!;
+          return <Section key={m.id} />;
+        })}
       </ScrollView>
 
       <View style={[styles.footer, { paddingBottom: insets.bottom + spacing.md }]}>
@@ -164,155 +181,6 @@ export default function Sos() {
           <T style={{ color: 'rgba(255,255,255,0.55)', fontFamily: fonts.bodySemi, fontSize: 14 }}>{t('sos.relapsed')}</T>
         </Touch>
       </View>
-    </View>
-  );
-}
-
-/* ---------- Guided breathing (4 · 4 · 6) ---------- */
-
-function Breathing() {
-  const { t } = useI18n();
-  const [tick, setTick] = useState(0);
-  const scale = useSharedValue(0.62);
-
-  useEffect(() => {
-    const id = setInterval(() => setTick((x) => x + 1), 1000);
-    return () => clearInterval(id);
-  }, []);
-
-  const pos = tick % CYCLE;
-  let acc = 0;
-  let phaseIdx = 0;
-  for (let i = 0; i < BREATH.length; i++) {
-    if (pos < acc + BREATH[i].secs) {
-      phaseIdx = i;
-      break;
-    }
-    acc += BREATH[i].secs;
-  }
-  const phase = BREATH[phaseIdx];
-  const remaining = phase.secs - (pos - acc);
-  const cycles = Math.floor(tick / CYCLE);
-
-  useEffect(() => {
-    scale.value = withTiming(phase.scale, { duration: phase.secs * 1000, easing: Easing.inOut(Easing.sin) });
-    if (phase.key !== 'hold') haptic.light();
-  }, [phaseIdx, cycles, phase.scale, phase.secs, phase.key, scale]);
-
-  const orbStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-
-  return (
-    <View style={{ alignItems: 'center', paddingVertical: spacing.lg }}>
-      <View style={styles.orbArea}>
-        <View style={styles.orbRing} />
-        <Animated.View style={orbStyle}>
-          <Orb size={200} color="#8FA9F5" />
-        </Animated.View>
-        <View style={styles.orbLabel} pointerEvents="none">
-          <T style={styles.phase}>{t(`sos.${phase.key}`)}</T>
-          <T style={styles.phaseCount}>{remaining}</T>
-        </View>
-      </View>
-      <View style={styles.breathDots}>
-        {BREATH.map((b, i) => (
-          <View key={b.key} style={[styles.breathDot, i === phaseIdx && styles.breathDotOn]} />
-        ))}
-      </View>
-    </View>
-  );
-}
-
-/* ---------- Urge surfing: a 10-minute wave that rises, crests and falls ---------- */
-
-const PEAK = 0.33;
-const intensityAt = (p: number) => Math.exp(-((p - PEAK) ** 2) / (2 * 0.17 ** 2));
-
-function UrgeWave() {
-  const { t, tl } = useI18n();
-  const [w, setW] = useState(0);
-  const [elapsed, setElapsed] = useState(0);
-  const [running, setRunning] = useState(false);
-  const H = 150;
-  const finished = elapsed >= WAVE_SECONDS;
-
-  useEffect(() => {
-    if (!running || finished) return;
-    const id = setInterval(() => setElapsed((e) => Math.min(WAVE_SECONDS, e + 1)), 1000);
-    return () => clearInterval(id);
-  }, [running, finished]);
-
-  useEffect(() => {
-    if (finished) haptic.success();
-  }, [finished]);
-
-  const p = elapsed / WAVE_SECONDS;
-  const phases = tl('sos.wavePhases');
-  const phaseText = finished ? t('sos.waveDone') : !running && elapsed === 0 ? t('sos.waveBody') : phases[p < 0.25 ? 0 : p < 0.5 ? 1 : 2];
-  const left = WAVE_SECONDS - elapsed;
-
-  const { line, area, dot } = useMemo(() => {
-    if (!w) return { line: '', area: '', dot: { x: 0, y: 0 } };
-    const inset = 16;
-    const xAt = (q: number) => inset + q * (w - inset * 2);
-    const pts: [number, number][] = [];
-    for (let i = 0; i <= 60; i++) {
-      const q = i / 60;
-      pts.push([xAt(q), H - 16 - intensityAt(q) * (H - 40)]);
-    }
-    const l = pts.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join(' ');
-    return { line: l, area: `${l} L ${xAt(1)} ${H} L ${xAt(0)} ${H} Z`, dot: { x: xAt(p), y: H - 16 - intensityAt(p) * (H - 40) } };
-  }, [w, p]);
-
-  return (
-    <View style={{ paddingVertical: spacing.sm }}>
-      <View style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' }}>
-        <View>
-          <T v="overline" style={{ color: 'rgba(255,255,255,0.55)' }}>{t('sos.waveTitle')}</T>
-          <T style={styles.timer}>
-            {pad(Math.floor(left / 60))}:{pad(left % 60)}
-          </T>
-        </View>
-        <Touch
-          onPress={() => {
-            if (finished) {
-              setElapsed(0);
-              setRunning(true);
-            } else setRunning(!running);
-          }}
-          style={styles.playBtn}
-          accessibilityLabel={running ? t('sos.wavePause') : t('sos.waveStart')}
-        >
-          {finished ? <RotateCcw size={20} color={SOS_INK} /> : running ? <Pause size={20} color={SOS_INK} fill={SOS_INK} /> : <Play size={20} color={SOS_INK} fill={SOS_INK} />}
-        </Touch>
-      </View>
-
-      <View style={{ height: H, marginTop: spacing.md }} onLayout={(e: LayoutChangeEvent) => setW(e.nativeEvent.layout.width)}>
-        {w > 0 ? (
-          <Svg width={w} height={H}>
-            <Defs>
-              <SvgLinear id="area" x1="0" y1="0" x2="0" y2="1">
-                <Stop offset="0" stopColor="#9DB8F7" stopOpacity="0.45" />
-                <Stop offset="1" stopColor="#9DB8F7" stopOpacity="0" />
-              </SvgLinear>
-            </Defs>
-            <Path d={area} fill="url(#area)" />
-            <Path d={line} stroke="rgba(255,255,255,0.35)" strokeWidth={2} fill="none" strokeDasharray="4 6" />
-            {elapsed > 0 ? (
-              <>
-                <Circle cx={dot.x} cy={dot.y} r={14} fill="rgba(255,255,255,0.18)" />
-                <Circle cx={dot.x} cy={dot.y} r={7} fill="#FFFFFF" />
-              </>
-            ) : null}
-          </Svg>
-        ) : null}
-      </View>
-
-      <Animated.View key={phaseText} entering={FadeIn.duration(400)}>
-        <T style={styles.wavePhase}>{phaseText}</T>
-      </Animated.View>
-      {!running && elapsed === 0 ? (
-        <Button label={t('sos.waveStart')} kind="light" icon={Play} size="md" onPress={() => setRunning(true)} style={{ marginTop: spacing.md }} />
-      ) : null}
     </View>
   );
 }
@@ -329,17 +197,9 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.10)',
     padding: spacing.lg,
   },
-  orbArea: { width: 250, height: 250, alignItems: 'center', justifyContent: 'center' },
-  orbRing: { position: 'absolute', width: 236, height: 236, borderRadius: 118, borderWidth: 1, borderColor: 'rgba(255,255,255,0.16)' },
-  orbLabel: { position: 'absolute', alignItems: 'center' },
-  phase: { fontFamily: fonts.displaySemi, fontSize: 26, color: SOS_INK, letterSpacing: -0.3 },
-  phaseCount: { fontFamily: fonts.bodyBold, fontSize: 15, color: 'rgba(24,34,58,0.55)', marginTop: 2 },
-  breathDots: { flexDirection: 'row', gap: 6, marginTop: spacing.md },
-  breathDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: 'rgba(255,255,255,0.25)' },
-  breathDotOn: { width: 22, backgroundColor: '#fff' },
-  timer: { fontFamily: fonts.display, fontSize: 48, lineHeight: 54, color: '#fff', letterSpacing: -1, fontVariant: ['tabular-nums'] },
-  playBtn: { width: 52, height: 52, borderRadius: 26, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', marginBottom: 6 },
-  wavePhase: { fontFamily: fonts.bodyMedium, fontSize: 15, lineHeight: 22, color: 'rgba(255,255,255,0.82)', marginTop: spacing.sm },
+  tab: { flexDirection: 'row', alignItems: 'center', gap: 6, height: 40, paddingHorizontal: 16, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.10)' },
+  tabOn: { backgroundColor: 'rgba(255,255,255,0.92)' },
+  tabText: { fontFamily: fonts.bodyBold, fontSize: 14, color: 'rgba(255,255,255,0.75)' },
   darkOverline: { color: 'rgba(255,255,255,0.55)', marginTop: spacing.xl, marginBottom: spacing.sm },
   reasonCard: {
     width: 220,

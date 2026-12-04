@@ -7,7 +7,7 @@ import { Screen } from '../../components/layout';
 import { Card, SectionTitle, T } from '../../components/ui';
 import { useI18n } from '../../i18n';
 import { TOTAL_DAYS } from '../../lib/program';
-import { bestStreakMs, computeStats, DAY, lastNDays, MILESTONES, splitDuration } from '../../lib/stats';
+import { bestStreakMs, computeStats, DAY, lastNDays, MILESTONES, splitDuration, totalCalmDays } from '../../lib/stats';
 import { TRIGGER_ICONS } from '../../lib/triggers';
 import { useNow } from '../../lib/useNow';
 import { useStore } from '../../store';
@@ -25,7 +25,7 @@ export default function Progress() {
   const current = splitDuration(now - state.streakStart).days;
   const bestMs = bestStreakMs(state, now);
   const best = splitDuration(bestMs).days;
-  const totalFree = Math.floor((state.pastStreaks.reduce((a, p) => a + (p.end - p.start), 0) + (now - state.streakStart)) / DAY);
+  const totalFree = totalCalmDays(state, now);
   const lessonsDone = Object.keys(state.lessons).length;
   const max14 = Math.max(1, ...days14.map((d) => d.resisted + d.relapsed));
   const maxTrigger = Math.max(1, ...stats.topTriggers.map(([, n]) => n));

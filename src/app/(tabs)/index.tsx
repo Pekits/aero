@@ -11,11 +11,36 @@ import { Card, IconBadge, SectionTitle, T, Touch } from '../../components/ui';
 import { ProgressRing, Wave } from '../../components/visuals';
 import { useI18n } from '../../i18n';
 import { minutesFor, programProgress, TOTAL_DAYS, useProgram } from '../../lib/program';
-import { DAY, greetingKey, milestoneProgress, splitDuration, startOfDay } from '../../lib/stats';
+import { DAY, greetingKey, milestoneProgress, splitDuration, startOfDay, totalCalmDays } from '../../lib/stats';
 import { pad, useNow } from '../../lib/useNow';
+import { homeCards, type HelpModule, tools, useModuleI18n } from '../../modules';
+import { toneColors } from '../../components/program';
 import { useStore } from '../../store';
 import { fonts, radius, spacing } from '../../theme';
 import { makeStyles, useTheme } from '../../theme/ThemeProvider';
+
+const HOME_CARDS = homeCards();
+const TOOLS = tools();
+
+function ToolRow({ mod, first }: { mod: HelpModule; first: boolean }) {
+  const { t } = useModuleI18n(mod);
+  const theme = useTheme();
+  const tone = toneColors(theme, mod.tone);
+  return (
+    <Touch
+      onPress={() => router.push({ pathname: '/tool/[id]', params: { id: mod.id } })}
+      style={[{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 14 }, !first && { borderTopWidth: 1, borderTopColor: theme.colors.hairline }]}
+      accessibilityRole="button"
+    >
+      <IconBadge icon={mod.icon} color={tone.fg} bg={tone.bg} size={40} />
+      <View style={{ flex: 1 }}>
+        <T v="bodyStrong">{t('title')}</T>
+        <T v="small">{t('summary')}</T>
+      </View>
+      <ChevronRight size={20} color={theme.colors.inkFaint} />
+    </Touch>
+  );
+}
 
 /** Ticks every second without re-rendering the rest of the screen. */
 function LiveClock({ since }: { since: number }) {
@@ -50,6 +75,7 @@ export default function Home() {
   const left = splitDuration(m.leftMs);
   const leftLabel = left.days >= 1 ? t('common.days', { n: left.days + (left.hours > 0 ? 1 : 0) }) : `${left.hours} h ${pad(left.minutes)} min`;
 
+  const totalCalm = totalCalmDays(state, now);
   const p = programProgress(state, now);
   const lessonDay = p.current;
   const lesson = lessonDay ? program.lessons[lessonDay - 1] : null;
@@ -95,6 +121,12 @@ export default function Home() {
               <T v="bodyStrong">{t('home.allMilestones')}</T>
             )}
           </View>
+          {state.pastStreaks.length > 0 && totalCalm > d.days ? (
+            <View style={s.totalCalm} accessibilityLabel={`${t('home.totalCalm', { n: totalCalm })}. ${t('home.totalCalmHint')}`}>
+              <T style={s.totalCalmText}>{t('home.totalCalm', { n: totalCalm })}</T>
+              <T v="small" style={{ textAlign: 'center' }}>{t('home.totalCalmHint')}</T>
+            </View>
+          ) : null}
           {todayResisted > 0 ? (
             <View style={s.todayBadge}>
               <Sparkles size={14} color={colors.sage} strokeWidth={2.2} />
@@ -138,6 +170,16 @@ export default function Home() {
         </Touch>
       </Animated.View>
 
+      {/* Cards from help modules (e.g. the daily check-in) */}
+      {HOME_CARDS.map((m) => {
+        const HomeCard = m.HomeCard!;
+        return (
+          <Animated.View key={m.id} entering={FadeInDown.delay(170).duration(500)}>
+            <HomeCard />
+          </Animated.View>
+        );
+      })}
+
       {/* Today's lesson */}
       <Animated.View entering={FadeInDown.delay(200).duration(500)}>
         <SectionTitle title={t('program.today')} action={t('tabs.program')} onAction={() => router.push('/program')} />
@@ -165,6 +207,18 @@ export default function Home() {
           <ArrowRight size={20} color={colors.inkFaint} />
         </Touch>
       </Animated.View>
+
+      {/* Tools */}
+      {TOOLS.length > 0 ? (
+        <Animated.View entering={FadeInDown.delay(230).duration(500)} style={{ marginTop: spacing.xl }}>
+          <SectionTitle title={t('home.tools')} />
+          <Card style={{ paddingVertical: 4 }}>
+            {TOOLS.map((m, i) => (
+              <ToolRow key={m.id} mod={m} first={i === 0} />
+            ))}
+          </Card>
+        </Animated.View>
+      ) : null}
 
       {/* Quote */}
       <Animated.View entering={FadeInDown.delay(260).duration(500)} style={{ marginTop: spacing.xl }}>
@@ -219,6 +273,8 @@ const useStyles = makeStyles(({ colors }) => ({
   },
   pill: { backgroundColor: colors.skySoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill },
   pillText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.sky },
+  totalCalm: { alignSelf: 'stretch', alignItems: 'center', gap: 2, marginTop: spacing.md, paddingVertical: 10, paddingHorizontal: 12, borderRadius: radius.md, backgroundColor: colors.lilacSoft },
+  totalCalmText: { fontFamily: fonts.bodyBold, fontSize: 14, color: colors.lilac },
   todayBadge: { flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: spacing.md, backgroundColor: colors.sageSoft, paddingHorizontal: 12, paddingVertical: 6, borderRadius: radius.pill },
   todayText: { fontFamily: fonts.bodyBold, fontSize: 12.5, color: colors.sage },
   sos: { marginTop: spacing.lg, borderRadius: radius.lg },

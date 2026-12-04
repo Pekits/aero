@@ -109,6 +109,8 @@ export function parseLegacy(raw: string, clock: Clock): { state: AppState; repor
     lessons,
     drafts,
     gameBest: isNum(data.gameBest) ? data.gameBest : 0,
+    // Only present in the JSON fallback written by this version; ≤ 0.4 never had it.
+    modules: isObj(data.modules) ? data.modules : {},
   };
   return { state, report };
 }
@@ -123,6 +125,7 @@ export function diffStates(expected: AppState, actual: AppState): string[] {
   if (JSON.stringify(expected.reasons) !== JSON.stringify(actual.reasons)) problems.push('reasons');
   if (JSON.stringify(expected.lessons) !== JSON.stringify(actual.lessons)) problems.push('lessons');
   if (JSON.stringify(expected.drafts) !== JSON.stringify(actual.drafts)) problems.push('drafts');
+  if (JSON.stringify(expected.modules) !== JSON.stringify(actual.modules)) problems.push('modules');
   for (const k of SETTING_KEYS) {
     if (JSON.stringify(expected[k]) !== JSON.stringify(actual[k])) problems.push(`setting:${k}`);
   }
@@ -155,6 +158,7 @@ export async function migrateLegacy(db: Db, repos: Repositories, raw: string | n
     await repos.reasons.set(state.reasons);
     for (const [day, l] of Object.entries(state.lessons)) await repos.lessons.complete(Number(day), l.completedAt, l.reflection);
     for (const [day, text] of Object.entries(state.drafts)) await repos.lessons.saveReflection(Number(day), text);
+    for (const [id, value] of Object.entries(state.modules)) await repos.modules.set(id, value);
 
     const problems = diffStates(state, await repos.loadState());
     if (problems.length) throw new Error(`La verificación de la migración falló: ${problems.join('; ')}`);

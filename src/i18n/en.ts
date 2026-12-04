@@ -60,6 +60,9 @@ export const en: Dict = {
     todayOvercome: { one: '{{n}} urge overcome today', other: '{{n}} urges overcome today' },
     subtitle: 'One day at a time. Today counts too.',
     settings: 'Settings',
+    totalCalm: { one: '{{n}} calm day in total', other: '{{n}} calm days in total' },
+    totalCalmHint: 'Every day counts, including the ones before a relapse.',
+    tools: 'Tools',
   },
   program: {
     title: 'Program',
@@ -404,6 +407,7 @@ export const en: Dict = {
     reasons: 'My reasons',
     addReason: 'Add reason',
     help: 'Professional help',
+    helpLines: 'See helplines',
     helpBody:
       'If you feel you can’t stop, or it causes you distress, a psychologist who specializes in compulsive behaviors can help a lot. If you ever have thoughts of harming yourself, call your country’s emergency services.',
     privacy: 'Privacy',

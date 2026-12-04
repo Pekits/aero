@@ -153,10 +153,40 @@ export function createRepositories(db: Db, clock: Clock) {
     },
   };
 
+  const modules = {
+    async getAll(): Promise<Record<string, unknown>> {
+      const rows = await db.all<{ module: string; value: string }>('SELECT module, value FROM module_data WHERE deleted_at IS NULL');
+      const out: Record<string, unknown> = {};
+      for (const r of rows) {
+        try {
+          out[r.module] = JSON.parse(r.value);
+        } catch {
+          // A corrupt value is ignored; the module falls back to its defaults.
+        }
+      }
+      return out;
+    },
+    async set(module: string, value: unknown) {
+      const now = clock.now();
+      await db.run(
+        `INSERT INTO module_data (module, value, created_at, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(module) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at, deleted_at = NULL`,
+        [module, JSON.stringify(value ?? null), now, now],
+      );
+    },
+  };
+
   /** Reads everything the UI needs. Missing settings fall back to defaults. */
   async function loadState(): Promise<AppState> {
     const base = initialState(clock.now());
-    const [s, e, st, r, l] = await Promise.all([settings.getAll(), entries.list(), streaks.list(), reasons.list(), lessons.list()]);
+    const [s, e, st, r, l, md] = await Promise.all([
+      settings.getAll(),
+      entries.list(),
+      streaks.list(),
+      reasons.list(),
+      lessons.list(),
+      modules.getAll(),
+    ]);
     return {
       ...base,
       ...s,
@@ -166,13 +196,14 @@ export function createRepositories(db: Db, clock: Clock) {
       reasons: r,
       lessons: l.lessons,
       drafts: l.drafts,
+      modules: md,
     };
   }
 
   /** Permanently deletes all user data on this device (Settings › Delete all data). */
   async function wipe() {
     await db.transaction(async () => {
-      for (const table of ['settings', 'journal_entries', 'streaks', 'reasons', 'lesson_progress', 'legacy_backups']) {
+      for (const table of ['settings', 'journal_entries', 'streaks', 'reasons', 'lesson_progress', 'module_data', 'legacy_backups']) {
         await db.run(`DELETE FROM ${table}`);
       }
     });
@@ -194,6 +225,8 @@ export function createRepositories(db: Db, clock: Clock) {
         return lessons.saveReflection(op.day, op.text);
       case 'lesson.complete':
         return lessons.complete(op.day, op.completedAt, op.reflection);
+      case 'module.set':
+        return modules.set(op.module, op.value);
       case 'reset':
         return wipe();
     }
@@ -210,7 +243,7 @@ export function createRepositories(db: Db, clock: Clock) {
     });
   }
 
-  return { settings, entries, streaks, reasons, lessons, loadState, applyAll, wipe };
+  return { settings, entries, streaks, reasons, lessons, modules, loadState, applyAll, wipe };
 }
 
 export type Repositories = ReturnType<typeof createRepositories>;
