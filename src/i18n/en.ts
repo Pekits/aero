@@ -39,6 +39,10 @@ export const en: Dict = {
     reasonPlaceholder: 'E.g. I want to be present with my partner',
     reasonSuggestions: ['Be present with my partner', 'Get my energy and focus back', 'Sleep better', 'Feel at peace with myself'],
     start: 'Begin',
+    disclaimer:
+      'Aero is a self-help tool. It is not therapy or medical care and does not replace a mental health professional. If you are in crisis, get help right away in the “Urgent help” section.',
+    ageConfirm: 'I confirm I am 18 or older',
+    ageRequired: 'Aero is for adults 18 and over only.',
   },
   home: {
     streakLabel: 'free',

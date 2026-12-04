@@ -37,6 +37,10 @@ export const es = {
     reasonPlaceholder: 'Ej.: Quiero estar presente con mi pareja',
     reasonSuggestions: ['Estar presente con mi pareja', 'Recuperar mi energía y foco', 'Dormir mejor', 'Sentirme en paz conmigo mismo'],
     start: 'Empezar',
+    disclaimer:
+      'Aero es una herramienta de autoayuda. No es terapia ni atención médica y no reemplaza a un profesional de salud mental. Si estás en crisis, busca ayuda de inmediato en la sección «Ayuda urgente».',
+    ageConfirm: 'Confirmo que tengo 18 años o más',
+    ageRequired: 'Aero es solo para mayores de 18 años.',
   },
   home: {
     streakLabel: 'en calma',
